@@ -11,6 +11,7 @@ format:
     theme: simple
     transition: fade
 ---
+'''{r}
 ## Wrangling the code
 library(tidyverse)
 
@@ -46,6 +47,7 @@ proeAll <- allPbp |>
 
 # save it into a new csv file 
 write_csv(proeAll, "proe_2016_2025.csv")
+```
 
 
 
