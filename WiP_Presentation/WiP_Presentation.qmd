@@ -15,16 +15,16 @@ format:
 library(tidyverse)
 
 # read each season and keep only the columns we need
-pbp2016 <- read_csv("play_by_play_2016.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2017 <- read_csv("play_by_play_2017.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2018 <- read_csv("play_by_play_2018.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2019 <- read_csv("play_by_play_2019.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2020 <- read_csv("play_by_play_2020.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2021 <- read_csv("play_by_play_2021.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2022 <- read_csv("play_by_play_2022.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2023 <- read_csv("play_by_play_2023.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2024 <- read_csv("play_by_play_2024.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2025 <- read_csv("play_by_play_2025.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2016 <- read_csv("necessary_files/play_by_play_2016.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2017 <- read_csv("necessary_files/play_by_play_2017.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2018 <- read_csv("necessary_files/play_by_play_2018.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2019 <- read_csv("necessary_files/play_by_play_2019.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2020 <- read_csv("necessary_files/play_by_play_2020.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2021 <- read_csv("pnecessary_files/lay_by_play_2021.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2022 <- read_csv("necessary_files/play_by_play_2022.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2023 <- read_csv("necessary_files/play_by_play_2023.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2024 <- read_csv("necessary_files/play_by_play_2024.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2025 <- read_csv("necessary_files/play_by_play_2025.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
 
 # stack all 10 seasons into one table
 allPbp <- bind_rows(pbp2016, pbp2017, pbp2018, pbp2019, pbp2020,
