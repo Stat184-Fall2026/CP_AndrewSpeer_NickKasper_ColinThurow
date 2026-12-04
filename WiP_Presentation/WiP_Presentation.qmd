@@ -11,7 +11,7 @@ format:
     theme: simple
     transition: fade
 ---
-'''{r}
+```{r}
 ## Wrangling the code
 library(tidyverse)
 
