@@ -1,6 +1,6 @@
-# Project Title
+# Pass Rate Over Expected and NFL Team Performance
 
-Write a 1-2 sentences that quickly and clearly convey what your repo is for.
+This repo explores how an NFL team's Pass Rate Over Expected (PROE) relates to its performance and 
 
 ## Overview
 
