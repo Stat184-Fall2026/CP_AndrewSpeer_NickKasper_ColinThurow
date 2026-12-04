@@ -3,28 +3,8 @@ title: "PROE_analytics"
 format: html
 ---
 
-## Quarto
-
-Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
-
-## Running Code
-
-When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
-
-```{r}
-1 + 1
-```
-
-You can add options to executable code like this 
-
 ```{r}
 #| echo: false
-2 * 2
-```
-
-The `echo: false` option disables the printing of code (only output is displayed).
-
-```{r}
 ## Wrangling the code
 library(tidyverse)
 
@@ -34,7 +14,7 @@ pbp2017 <- read_csv("necessary_files/play_by_play_2017.csv") |> select(season, s
 pbp2018 <- read_csv("necessary_files/play_by_play_2018.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
 pbp2019 <- read_csv("necessary_files/play_by_play_2019.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
 pbp2020 <- read_csv("necessary_files/play_by_play_2020.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2021 <- read_csv("pnecessary_files/lay_by_play_2021.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2021 <- read_csv("necessary_files/play_by_play_2021.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
 pbp2022 <- read_csv("necessary_files/play_by_play_2022.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
 pbp2023 <- read_csv("necessary_files/play_by_play_2023.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
 pbp2024 <- read_csv("necessary_files/play_by_play_2024.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
@@ -58,6 +38,18 @@ proeAll <- allPbp |>
   ) |>
   rename(team = posteam)
 
+```
+
+```{r}
+#| execute: false
+#| echo: false
+
 # save it into a new csv file 
 write_csv(proeAll, "proe_2016_2025.csv")
+
 ```
+
+# Average Pass Rate Over Expectation by Average Winning Percentage Over the Last Ten Seasons
+
+```{r}
+proe_2016_2025 <- read.csv("proe_2016_2025.csv")
