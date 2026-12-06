@@ -11,48 +11,6 @@ format:
     theme: simple
     transition: fade
 ---
-```{r}
-## Wrangling the code
-library(tidyverse)
-
-# read each season and keep only the columns we need
-pbp2016 <- read_csv("necessary_files/play_by_play_2016.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2017 <- read_csv("necessary_files/play_by_play_2017.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2018 <- read_csv("necessary_files/play_by_play_2018.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2019 <- read_csv("necessary_files/play_by_play_2019.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2020 <- read_csv("necessary_files/play_by_play_2020.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2021 <- read_csv("pnecessary_files/lay_by_play_2021.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2022 <- read_csv("necessary_files/play_by_play_2022.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2023 <- read_csv("necessary_files/play_by_play_2023.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2024 <- read_csv("necessary_files/play_by_play_2024.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-pbp2025 <- read_csv("necessary_files/play_by_play_2025.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
-
-# stack all 10 seasons into one table
-allPbp <- bind_rows(pbp2016, pbp2017, pbp2018, pbp2019, pbp2020,
-                      pbp2021, pbp2022, pbp2023, pbp2024, pbp2025)
-
-# PROE for every team-season
-proeAll <- allPbp |>
-  filter(season_type == "REG") |>
-  drop_na(posteam, pass_oe) |>
-  group_by(season, posteam) |>
-  summarize(
-    plays = n(),
-    passRate = mean(pass),
-    expPassRate = mean(xpass),
-    proe = mean(pass_oe),
-    .groups = "drop"
-  ) |>
-  rename(team = posteam)
-
-# save it into a new csv file 
-write_csv(proeAll, "proe_2016_2025.csv")
-```
-
-
-
-
-<!-- You can customize the revealjs options. I've attempted to highlight some of the keywords to help you. Check out the Reveal JS Quarto guide for more details, options, and examples: https://quarto.org/docs/presentations/revealjs/ Delete this comment when you're finished with it. -->
 
 ## Context
 On every play, an NFL offense chooses whether to run or pass. Over the past decade, teams have relied more on analytics to make that choice, and many analysts argue that passing is more efficient than running. But down, distance, score and time left all affect how often a team should pass, so a team's raw pass rate can be misleading.
@@ -90,8 +48,11 @@ ggplot(
 You may have additional insights but don't go crazy. Remember you only have ~5 minutes.
 
 ## Current Challenge
+The problem: The play-by-play data uses abbreviations (KC), while ESPN's standings have messy full names with extra characters stuck on (z --KCKansas City Chiefs). They can't be joined until the names match. Also there are a few instances where NFL teams reloacate and as a result chnaged there name
 
-Describe a current challenge you're wrestling with and would like to hear some ideas from your peers about how to tackle.
+Current solution: match each team by its nickname with case_when() and str_detect().
+Still struggling: Just was wondering if there is a shorter way to do it instead of having 32 lines with one line per team
+
 
 ## References
 
