@@ -43,10 +43,6 @@ ggplot(
 
 ```
 
-## Additional Insight
-
- For the portion of analysis where we are looking at the relationship between PROE and PPG, there's a clear upward trend: the eight most pass-heavy teams each season averaged about 25.5 points per game, compared with 21.3 for the eight most run-heavy teams. That's more than four points a game. Think it would make sense to make a table looking at the top 8, bottom 8 , middle 16 PROE teams and how they scored.
-
 ## Current Challenge
 The problem: the PROE data comes as 10 seperate CSV files, one per season, with about 48,000 plays each (480,000 plays total) and it has a lot more columns than necessary to us. Reading all 10 every time was slow and the files were very big
 
