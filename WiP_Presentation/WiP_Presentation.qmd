@@ -56,4 +56,17 @@ Still struggling: Just was wondering if there is a shorter way to do it instead 
 
 ## References
 
-This is where you can put reference information for where you got your data. You do not need to spend any of your presentation time on this slide. If you cited any other published work in your presentation, include those references here as well.
+NFL play-by-play data, 2016–2025 (used to calculate PROE)
+nflverse, nflverse-data
+https://github.com/nflverse/nflverse-data/releases/tag/pbp
+Accessed: December 4, 2026
+
+NFL team logos (used in the scatter plot)
+ESPN, NFL Teams
+https://www.espn.com/nfl/teams
+Accessed: December 4, 2026
+
+NFL win-loss records and points scored, 2016–2025 (used for points per game)
+ESPN, NFL Standings
+https://www.espn.com/nfl/standings/_/group/league
+Accessed: December 4, 2026
