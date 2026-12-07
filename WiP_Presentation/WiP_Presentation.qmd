@@ -9,7 +9,7 @@ format:
   revealjs:
     embed-resources: true
     theme: simple
-    transition: fade
+    transition: slide
 ---
 
 ## Context
