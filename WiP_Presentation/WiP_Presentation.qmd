@@ -45,7 +45,7 @@ ggplot(
 
 ## Additional Insight
 
-You may have additional insights but don't go crazy. Remember you only have ~5 minutes.
+ For the portion of analysis where we are looking at the relationship between PROE and PPG, there's a clear upward trend: the eight most pass-heavy teams each season averaged about 25.5 points per game, compared with 21.3 for the eight most run-heavy teams. That's more than four points a game. 
 
 ## Current Challenge
 The problem: The play-by-play data uses abbreviations (KC), while ESPN's standings have messy full names with extra characters stuck on (z --KCKansas City Chiefs). They can't be joined until the names match. Also there are a few instances where NFL teams reloacate and as a result chnaged there name
