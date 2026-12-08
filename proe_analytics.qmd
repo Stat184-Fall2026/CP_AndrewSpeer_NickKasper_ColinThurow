@@ -1,14 +1,24 @@
 ---
-title: "PROE_analytics"
+title: "Placeholder"
+subtitle: "STAT 184"
+authors: "Andrew Speer"
+date: "Dec. 7, 2026"
+date-modified: now
 format: html
+execute:
+  echo: false
+  message: false
+  warning: false
 ---
 
 ```{r}
-#| echo: false
-## Wrangling the code
+#| label: lst-pbp-data-code
+#| lst-cap: "Code Chunk for Importing Needed Play-By-Play Data and tidyverse library"
+
+# Import the tidyverse
 library(tidyverse)
 
-# read each season and keep only the columns we need
+# Read each season and keep only the columns we need
 pbp2016 <- read_csv("necessary_files/play_by_play_2016.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
 pbp2017 <- read_csv("necessary_files/play_by_play_2017.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
 pbp2018 <- read_csv("necessary_files/play_by_play_2018.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
@@ -20,9 +30,14 @@ pbp2023 <- read_csv("necessary_files/play_by_play_2023.csv") |> select(season, s
 pbp2024 <- read_csv("necessary_files/play_by_play_2024.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
 pbp2025 <- read_csv("necessary_files/play_by_play_2025.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
 
-# stack all 10 seasons into one table
-allPbp <- bind_rows(pbp2016, pbp2017, pbp2018, pbp2019, pbp2020,
-                      pbp2021, pbp2022, pbp2023, pbp2024, pbp2025)
+```
+
+```{r}
+#| label: lst-proe-wrangling-code
+#| lst-cap: "Code Chunk for Wrangling PROE Data"
+
+# Stack all 10 seasons into one table
+allPbp <- bind_rows(pbp2016, pbp2017, pbp2018, pbp2019, pbp2020, pbp2021, pbp2022, pbp2023, pbp2024, pbp2025)
 
 # PROE for every team-season
 proeAll <- allPbp |>
@@ -41,10 +56,11 @@ proeAll <- allPbp |>
 ```
 
 ```{r}
+#| label: lst-write-proe-csv-code
+#| lst-cap: "Code Chunk for Writing the PROE 2016-2025 CSV"
 #| execute: false
-#| echo: false
 
-# save it into a new csv file 
+# Save PROE data into a new csv file 
 write_csv(proeAll, "proe_2016_2025.csv")
 
 ```
@@ -52,4 +68,247 @@ write_csv(proeAll, "proe_2016_2025.csv")
 # Average Pass Rate Over Expectation by Average Winning Percentage Over the Last Ten Seasons
 
 ```{r}
-proe_2016_2025 <- read.csv("proe_2016_2025.csv")
+#| label: lst-loading-libraries-and-pbp-csv-code
+#| lst-cap: "Code Chunk for Importing Needed Libraries and 2016-2025 PROE Data"
+
+# Step 1A: store the play-by-play from 2016-25 in a variable
+pbp_2016_2025 <- read_csv("necessary_files/proe_2016_2025.csv")
+
+# Step 1B: load necessary libraries
+library(rvest)
+library(ggimage)
+
+```
+
+```{r}
+#| label: lst-avgproe-code
+#| lst-cap: "Code Chunk for Tidying and Calculating Avg PROE by Team"
+
+# Step 2: Calculate the avg PROE over last ten seasons by team
+avg_proe <- pbp_2016_2025 |>
+  rename(team_abbrev = team) |>
+  ## some nfl teams have moved over the last 10 years, so give them the 
+  ## abbreviation of the current team
+  mutate(
+    team_abbrev = case_when(
+      team_abbrev == "OAK" ~ "LV",
+      team_abbrev == "SD" ~ "LAC",
+      team_abbrev %in% c("STL", "LAR") ~ "LA",
+      team_abbrev == "JAC" ~ "JAX",
+      team_abbrev == "WSH" ~ "WAS",
+      .default = team_abbrev
+    )
+  ) |>
+  ## take the average proe by each nfl team
+  group_by(team_abbrev) |>
+  summarise(
+    avg_proe = mean(proe),
+    .groups = "drop"
+  )
+
+```
+
+
+```{r}
+#| label: lst-standings-code
+#| lst-cap: "Code Chunk for Importing Needed NFL Standings"
+
+# Step 3: Load the standings of the last ten seasons for each nfl team
+standings_2025 <- read_html(
+  "https://www.nfl.com/standings/league/2025/reg"
+) |>
+  html_table(fill = TRUE)
+
+standings_2024 <- read_html(
+  "https://www.nfl.com/standings/league/2024/reg"
+) |>
+  html_table(fill = TRUE)
+
+standings_2023 <- read_html(
+  "https://www.nfl.com/standings/league/2023/reg"
+) |>
+  html_table(fill = TRUE)
+
+standings_2022 <- read_html(
+  "https://www.nfl.com/standings/league/2022/reg"
+) |>
+  html_table(fill = TRUE)
+
+standings_2021 <- read_html(
+  "https://www.nfl.com/standings/league/2021/reg"
+) |>
+  html_table(fill = TRUE)
+
+standings_2020 <- read_html(
+  "https://www.nfl.com/standings/league/2020/reg"
+) |>
+  html_table(fill = TRUE)
+
+standings_2019 <- read_html(
+  "https://www.nfl.com/standings/league/2019/reg"
+) |>
+  html_table(fill = TRUE)
+
+standings_2018 <- read_html(
+  "https://www.nfl.com/standings/league/2018/reg"
+) |>
+  html_table(fill = TRUE)
+
+standings_2017 <- read_html(
+  "https://www.nfl.com/standings/league/2017/reg"
+) |>
+  html_table(fill = TRUE)
+
+standings_2016 <- read_html(
+  "https://www.nfl.com/standings/league/2016/reg"
+) |>
+  html_table(fill = TRUE)
+
+```
+
+```{r}
+#| label: lst-avg-win-pct-code
+#| lst-cap: "Code Chunk for Calculating Average Win Percentage Over Last Ten Seasons"
+
+# Step 4: wrangle and tidy the standings data
+## [[1]] select the first table from each webpage and bind them together
+avg_win_pct_2016_2025 <- bind_rows(
+  standings_2016[[1]], standings_2017[[1]],
+  standings_2018[[1]], standings_2019[[1]],
+  standings_2020[[1]], standings_2021[[1]],
+  standings_2022[[1]], standings_2023[[1]],
+  standings_2024[[1]], standings_2025[[1]]
+) |>
+  ## table headers can't have spaces, so rename `NFL Team`
+  rename(team = `NFL Team`) |>
+  ## get rid of the 'xy', 'yz', etc. trailing some team's names
+  mutate(
+    team = str_remove_all(team, "\\s+[xyz]+\\*?|\\*"),
+    team = str_squish(team)
+  ) |>
+  ## remove the doubled teamnames before replacing Washington
+  mutate(
+    nickname = word(team, -1),
+    nickname = str_sub(nickname, 1, nchar(nickname) / 2),
+    team = paste(word(team, 1, -2), nickname)
+  ) |>
+  ## some teams are repeated because of changing location, so make sure they
+  ## have the same name
+  mutate(
+    team = case_when(
+      str_detect(team, "Washington") ~ "Washington Commanders",
+      str_detect(team, "Raiders") ~ "Las Vegas Raiders",
+      str_detect(team, "Chargers") ~ "Los Angeles Chargers",
+      str_detect(team, "Rams") ~ "Los Angeles Rams",
+      .default = team
+    )
+  ) |>
+  ## take the average win percent by team name
+  group_by(team) |>
+  summarise(
+    avg_win_pct = mean(PCT),
+    .groups = "drop"
+  )
+
+```
+
+```{r}
+#| label: lst-teams-abbreviation-code
+#| lst-cap: "Code Chunk for Matching NFL Teams to Their Abbreviation"
+
+# Step 5: Match full team names to abbreviations
+team_lookup <- tribble(
+  ~team,                     ~team_abbrev,
+  "Arizona Cardinals",       "ARI",
+  "Atlanta Falcons",         "ATL",
+  "Baltimore Ravens",        "BAL",
+  "Buffalo Bills",           "BUF",
+  "Carolina Panthers",       "CAR",
+  "Chicago Bears",           "CHI",
+  "Cincinnati Bengals",      "CIN",
+  "Cleveland Browns",        "CLE",
+  "Dallas Cowboys",          "DAL",
+  "Denver Broncos",          "DEN",
+  "Detroit Lions",           "DET",
+  "Green Bay Packers",       "GB",
+  "Houston Texans",          "HOU",
+  "Indianapolis Colts",      "IND",
+  "Jacksonville Jaguars",    "JAX",
+  "Kansas City Chiefs",      "KC",
+  "Las Vegas Raiders",       "LV",
+  "Los Angeles Chargers",    "LAC",
+  "Los Angeles Rams",        "LA",
+  "Miami Dolphins",          "MIA",
+  "Minnesota Vikings",       "MIN",
+  "New England Patriots",    "NE",
+  "New Orleans Saints",      "NO",
+  "New York Giants",         "NYG",
+  "New York Jets",           "NYJ",
+  "Philadelphia Eagles",     "PHI",
+  "Pittsburgh Steelers",     "PIT",
+  "San Francisco 49ers",      "SF",
+  "Seattle Seahawks",        "SEA",
+  "Tampa Bay Buccaneers",    "TB",
+  "Tennessee Titans",        "TEN",
+  "Washington Commanders",   "WAS"
+)
+
+```
+
+```{r}
+#| label: lst-avg-proe-avg-winpct-code
+#| lst-cap: "Code Chunk for Matching Team Logos to Their Team"
+
+# Step 6: combine win percentage and avg PROE over last ten seasons
+avg_proe_avg_winpct <- avg_win_pct_2016_2025 |>
+  ## add the team abbreviations to 'avg_win_pct_2016_2025'
+  left_join(team_lookup, by = "team") |>
+  ## add the average proe over the last ten seasons by team to 'avg_win_pct_2016_2025'
+  left_join(avg_proe, by = "team_abbrev") |>
+  ## make the abbreviations lowercase so that they match the espn
+  ## team logos in the website, then create a column matching the logo
+  ## to the team
+  mutate(
+    espnAbbr = case_when(
+      team_abbrev == "LA" ~ "lar",
+      team_abbrev == "WAS" ~ "wsh",
+      .default = str_to_lower(team_abbrev)
+    ),
+    teamLogo = str_c(
+      "https://a.espncdn.com/i/teamlogos/nfl/500/",
+      espnAbbr,
+      ".png"
+    )
+  )
+
+```
+
+```{r}
+#| label: lst-avg-winpct-avg-proe-plot-code
+#| lst-cap: "Code Chunk for Graphing 'avg_win_pct_by_proe_plot'"
+
+# Step 7: create and store a plot of average
+# win percentage against average PROE
+avg_win_pct_by_proe_plot <- avg_proe_avg_winpct |>
+  ggplot(mapping = aes(x = avg_proe, y = avg_win_pct)) +
+  geom_smooth(method = "lm", formula = y ~ x) +
+  coord_cartesian() +
+  geom_image(mapping = aes(image = teamLogo), size = 0.06)
+
+```
+
+```{r}
+#| label: fig-avg-winpct-proe-graph
+#| fig-cap: "Average Calcium Level per Year by Treatment Type"
+#| fig-pos: H
+#| fig-alt: Placeholder
+#| aria-describedby: Placeholder
+
+# Step 8: Display the plot
+avg_win_pct_by_proe_plot
+
+```
+
+::: {#Placeholder}
+Long Description: A grouped bar chart titled “Average Calcium Level per Year by Treatment Type” compares average calcium levels for two treatment groups across four time points. The horizontal axis is labeled “Year” and lists Initial, Year1, Year2, and Year3; the vertical axis is labeled “Average Calcium Level,” with marked values at 0, 20, 40, and 60. Coral bars represent the diet/exercise treatment, and teal bars represent the null treatment. At Initial, the bars are about 69 and 72, respectively; at Year1, about 70 and 73; at Year2, about 71 and 72; and at Year3, about 64 and 65. The null-treatment bars are slightly higher at every time point. Both groups peak around Year1–Year2 and decline by Year3.
+:::
