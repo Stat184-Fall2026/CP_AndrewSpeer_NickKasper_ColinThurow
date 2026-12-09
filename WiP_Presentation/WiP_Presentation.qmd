@@ -54,8 +54,16 @@ Still working on: If we needed a new stat from the play-by-play data later I thi
 
 We were asking: do teams spend more money on QBs that actually pass more than expected?
 
-**How I built the table 
+**How I built the table**
 
+1. Used Qb salaries from overthecap.com to download a table for all the paid QBs per team for 10 different seasons, and their salary 
+2. Used nfl player stats and tidied that table to keep only Qbs who played in at least 1 game and threw at least 1 pass, and joined this to salary data 
+3. I fixed any instances where Qb names were different between the sources ( Matt Stafford and Matthew Stafford)
+4. Divided each of the Qb's salaries by the salary cap for that year to see what percent of the team's spendings were used for them (since the salary cap doubled from 2016 to 2025)
+5. Created a lookup table that kept team names and abbreviations as equivalents since different sources used different names. I then joined each team's PROE by team and season. 
+6. Kept each of the highest paid Qbs for each season, each year having a single row 
+
+## My table 
 ```{r}
 #| label: tbl-top-qbs
 #| tbl-cap: "Highest-paid QB who played each season, with his team's PROE"
@@ -68,6 +76,7 @@ topQbs |>
   knitr::kable(col.names = c("Season", "QB", "Team", "Cap Number",
                              "% of Cap", "Games", "Team PROE"))
 ```
+
 ## My graph 
 
 ```{r}
@@ -91,13 +100,6 @@ ggplot(qbProe, aes(x = qbCapPct, y = proe)) +
   ) +
   theme_bw()
 ```
-1. Used Qb salaries from overthecap.com to download a table for all the paid QBs per team for 10 different seasons, and their salary 
-2. Used nfl player stats and tidied that table to keep only Qbs who played in at least 1 game and threw at least 1 pass, and joined this to salary data 
-3. I fixed any instances where Qb names were different between the sources ( Matt Stafford and Matthew Stafford)
-4. Divided each of the Qb's salaries by the salary cap for that year to see what percent of the team's spendings were used for them (since the salary cap doubled from 2016 to 2025)
-5. Created a lookup table that kept team names and abbriviations as equivalents since different sources used different names. I then joined each team's PROE by team and season.  
-6. Kept each of the highest paid Qbs for each season, each year having a single row 
-
 ## References
 
 NFL play-by-play data, 2016–2025 (used to calculate PROE)
