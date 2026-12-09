@@ -50,7 +50,7 @@ Solution: We wrote one function that reads a season and keeps only the columns w
 
 Still working on: If we needed a new stat from the play-by-play data later I think we would have to go back to the 10 big files and re-run the function.
 
-## Table: Highest paid QB 
+## Table: Highest paid QB {.smaller}
 
 We were asking: do teams spend more money on QBs that actually pass more than expected?
 
@@ -63,7 +63,7 @@ We were asking: do teams spend more money on QBs that actually pass more than ex
 5. Created a lookup table that kept team names and abbreviations as equivalents since different sources used different names. I then joined each team's PROE by team and season. 
 6. Kept each of the highest paid Qbs for each season, each year having a single row 
 
-## My table 
+## My table {.smaller}
 ```{r}
 #| label: tbl-top-qbs
 #| tbl-cap: "Highest-paid QB who played each season, with his team's PROE"
