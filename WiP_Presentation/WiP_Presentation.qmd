@@ -27,29 +27,6 @@ On every play, an NFL offense chooses whether to run or pass. Over the past deca
 ## An Insight
 One insight our group developed is that PROE is better at describing differences between teams than changes in the league over time. The league's average PROE stayed close to zero every season from 2016 to 2025. That's because each teamm is compared to the league average, so PROE can show which teams pass more than others, but not wheter the whole league is passing more over time. We also found that a team's PROE tends to stay similar from year to year unless there is a major change, like a new HC or QB. This made PROE a good measure to compare against other team statistics, which is why we each paired it with a different one: winning %, PPG, and QB salary.
 
-
-Here is an example of a plot on the slide.
-```{r}
-#| label: fig-test
-#| fig-cap: "Example Plot"
-#| fig-alt: !expr get_alt_text(get_last_plot())
-
-library(ggplot2)
-data(diamonds)
-ggplot(
-  data = diamonds,
-  mapping = aes(x = clarity, y = price)
-) +
-  geom_boxplot() +
-  labs(
-    x = "Clarity",
-    y = "Price (USD)",
-    alt = "Side-by-side box plots of diamond price by clarity classification."
-  ) +
-  theme_bw()
-
-```
-
 ## Current Challenge
 The problem: the PROE data comes as 10 seperate CSV files, one per season, with about 48,000 plays each (480,000 plays total) and it has a lot more columns than necessary to us. Reading all 10 every time was slow and the files were very big
 
