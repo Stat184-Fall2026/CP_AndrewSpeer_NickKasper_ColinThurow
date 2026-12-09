@@ -48,7 +48,55 @@ The problem: the PROE data comes as 10 seperate CSV files, one per season, with 
 
 Solution: We wrote one function that reads a season and keeps only the columns we need, used it for all 10 seasons, stacked them with bind_rows() and summarized PROE for every team and season. Then we saved the result as a new CSV "proe_2016_2025.csv" and this one only has 320 rows
 
-Still working on: If we needed a new stat from the play-by-play data later I think we would havr to go back to the 10 big files and re run the function.
+Still working on: If we needed a new stat from the play-by-play data later I think we would have to go back to the 10 big files and re-run the function.
+
+## Table: Highest paid QB 
+
+We were asking: do teams spend more money on QBs that actually pass more than expected?
+
+**How I built the table 
+
+```{r}
+#| label: tbl-top-qbs
+#| tbl-cap: "Highest-paid QB who played each season, with his team's PROE"
+
+topQbs <- read_csv("../necessary_files/top_qbs.csv")
+
+topQbs |>
+  mutate(capPct = round(capPct, 1),
+         proe = round(proe, 2)) |>
+  knitr::kable(col.names = c("Season", "QB", "Team", "Cap Number",
+                             "% of Cap", "Games", "Team PROE"))
+```
+## My graph 
+
+```{r}
+#| label: fig-qb-proe
+#| fig-cap: "QB spending (% of salary cap) vs. team PROE, 2016–2025"
+#| fig-alt: !expr get_alt_text(get_last_plot())
+#| fig-height: 4.5
+
+qbProe <- read_csv("../necessary_files/qb_proe_2016_2025.csv")
+
+ggplot(qbProe, aes(x = qbCapPct, y = proe)) +
+  geom_point(aes(color = season)) +
+  geom_smooth(method = "lm") +
+  labs(
+    x = "Amount spent on QBs who played (% of salary cap)",
+    y = "Pass rate over expected (PROE)",
+    color = "Season",
+    title = "QB Spending vs. PROE",
+    subtitle = "Do teams that pay their QBs more pass more? (2016–2025)",
+    alt = "Scatter plot of NFL team-seasons from 2016 to 2025. The x-axis shows the percent of the salary cap each team spent on QBs who played, and the y-axis shows the team's pass rate over expected. Points are colored by season, and a straight trend line is drawn through them."
+  ) +
+  theme_bw()
+```
+1. Used Qb salaries from overthecap.com to download a table for all the paid QBs per team for 10 different seasons, and their salary 
+2. Used nfl player stats and tidied that table to keep only Qbs who played in at least 1 game and threw at least 1 pass, and joined this to salary data 
+3. I fixed any instances where Qb names were different between the sources ( Matt Stafford and Matthew Stafford)
+4. Divided each of the Qb's salaries by the salary cap for that year to see what percent of the team's spendings were used for them (since the salary cap doubled from 2016 to 2025)
+5. Created a lookup table that kept team names and abbriviations as equivalents since different sources used different names. I then joined each team's PROE by team and season.  
+6. Kept each of the highest paid Qbs for each season, each year having a single row 
 
 ## References
 
