@@ -84,6 +84,7 @@ ggplot(qbProe, aes(x = qbCapPct, y = proe)) +
   ) +
   theme_bw()
 ```
+
 ## References
 
 NFL play-by-play data, 2016–2025 (used to calculate PROE)
