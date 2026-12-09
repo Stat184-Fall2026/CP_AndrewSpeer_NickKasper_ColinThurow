@@ -12,6 +12,13 @@ format:
     transition: slide
 ---
 
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+```
+
 ## Context
 On every play, an NFL offense chooses whether to run or pass. Over the past decade, teams have relied more on analytics to make that choice, and many analysts argue that passing is more efficient than running. But down, distance, score and time left all affect how often a team should pass, so a team's raw pass rate can be misleading.
 
@@ -52,7 +59,7 @@ Still working on: If we needed a new stat from the play-by-play data later I thi
 
 ## Table: Highest paid QB {.smaller}
 
-We were asking: do teams spend more money on QBs that actually pass more than expected?
+We were asking: do teams that spend more money on their Qbs pass more?
 
 **How I built the table**
 
