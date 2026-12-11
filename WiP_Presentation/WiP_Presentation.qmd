@@ -12,61 +12,84 @@ format:
     transition: slide
 ---
 
-## Context
-On every play, an NFL offense chooses whether to run or pass. Over the past decade, teams have relied more on analytics to make that choice, and many analysts argue that passing is more efficient than running. But down, distance, score and time left all affect how often a team should pass, so a team's raw pass rate can be misleading.
-
-**Pass Rate Over Expected (PROE)** accounts for this. It compares how often a team actually passes to how often an average team would pass in the same situations. A positive PROE means a team passes more than expected; a negative PROE means it runs more than expected. This lets us compare teams play-calling fairly and see whether a pass-heavy approach is connected to better results.
-
-## An Insight
-One insight our group developed is that PROE is better at describing differences between teams than changes in the league over time. The league's average PROE stayed close to zero every season from 2016 to 2025. That's because each teamm is compared to the league average, so PROE can show which teams pass more than others, but not wheter the whole league is passing more over time. We also found that a team's PROE tends to stay similar from year to year unless there is a major change, like a new HC or QB. This made PROE a good measure to compare against other team statistics, which is why we each paired it with a different one: winning %, PPG, and QB salary.
-
-
-Here is an example of a plot on the slide.
 ```{r}
-#| label: fig-test
-#| fig-cap: "Example Plot"
-#| fig-alt: !expr get_alt_text(get_last_plot())
+#| label: setup
+#| include: false
 
-library(ggplot2)
-data(diamonds)
-ggplot(
-  data = diamonds,
-  mapping = aes(x = clarity, y = price)
-) +
-  geom_boxplot() +
-  labs(
-    x = "Clarity",
-    y = "Price (USD)",
-    alt = "Side-by-side box plots of diamond price by clarity classification."
-  ) +
-  theme_bw()
-
+library(tidyverse)
 ```
 
-## Additional Insight
+## Context
+On every play, an NFL offense chooses whether to run or pass. Over the past decade, teams have relied more on analytics to make that choice. There are important facotrs teams should consider when play calling such as: down, distance, score and time left all affect how often a team should pass, so a team's raw pass rate can be misleading.
 
- For the portion of analysis where we are looking at the relationship between PROE and PPG, there's a clear upward trend: the eight most pass-heavy teams each season averaged about 25.5 points per game, compared with 21.3 for the eight most run-heavy teams. That's more than four points a game. Think it would make sense to make a table looking at the top 8, bottom 8 , middle 16 PROE teams and how they scored.
+**Pass Rate Over Expected (PROE)** accounts for this. It compares how often a team actually passes to how often an average team would pass in the same situations. A positive PROE means a team passes more than expected; a negative PROE means it runs more than expected.
+
+## An Insight
+One insight our group developed is that PROE is better at describing differences between teams than changes in the league over time. The league's average PROE stayed close to zero every season from 2016 to 2025. This made PROE a good measure to compare against other team statistics, which is why we each paired it with a different one: winning %, PPG, and QB salary.
 
 ## Current Challenge
-The problem: the PROE data comes as 10 seperate CSV files, one per season, with about 48,000 plays each (480,000 plays total) and it has a lot more columns than necessary to us. Reading all 10 every time was slow and the files were very big
+The problem: the PROE data comes as 10 separate CSV files, one per season, with about 48,000 plays each (480,000 plays total) and it has a lot more columns than necessary to us. Reading all 10 every time was slow and the files were very big
 
 Solution: We wrote one function that reads a season and keeps only the columns we need, used it for all 10 seasons, stacked them with bind_rows() and summarized PROE for every team and season. Then we saved the result as a new CSV "proe_2016_2025.csv" and this one only has 320 rows
 
-Still working on: If we needed a new stat from the play-by-play data later I think we would havr to go back to the 10 big files and re run the function.
+Still working on: If we needed a new stat from the play-by-play data later I think we would have to go back to the 10 big files and re-run the function.
+
+## Table: Highest paid QB {.smaller}
+
+We were asking: do teams that spend more money on their QBs pass more than expected?
+
+**How I built the table**
+
+1. Used QB salaries from overthecap.com to download a table for all the paid QBs per team for 10 different seasons, and their salary 
+2. Used NFL player stats and tidied that table to keep only QBS who played in at least 1 game and threw at least 1 pass, and joined this to salary data 
+3. I fixed any instances where QB names were different between the sources (Matt Stafford and Matthew Stafford)
+4. Divided each of the QB's salaries by the salary cap for that year to see what percent of the team's spendings were used for them (since the salary cap doubled from 2016 to 2025)
+5. Created a lookup table that kept team names and abbreviations as equivalents since different sources used different names. I then joined each team's PROE by team and season. 
+6. Kept each of the highest paid QBs for each season, each year having a single row 
+
+## My table {.smaller}
+```{r}
+#| label: tbl-top-qbs
+#| tbl-cap: "Highest-paid QB who played each season, with his team's PROE"
+
+topQbs <- read_csv("../necessary_files/top_qbs.csv")
+
+topQbs |>
+  mutate(capPct = round(capPct, 1),
+         proe = round(proe, 2)) |>
+  knitr::kable(col.names = c("Season", "QB", "Team", "Cap Number",
+                             "% of Cap", "Games", "Team PROE"))
+```
+
+## My graph 
+
+```{r}
+#| label: fig-qb-proe
+#| fig-cap: "QB spending (% of salary cap) vs. team PROE, 2016–2025"
+#| fig-alt: !expr get_alt_text(get_last_plot())
+#| fig-height: 4.5
+
+qbProe <- read_csv("../necessary_files/qb_proe_2016_2025.csv")
+
+ggplot(qbProe, aes(x = qbCapPct, y = proe)) +
+  geom_point(aes(color = season)) +
+  geom_smooth(method = "lm") +
+  labs(
+    x = "Amount spent on QBs who played (% of salary cap)",
+    y = "Pass rate over expected (PROE)",
+    color = "Season",
+    title = "QB Spending vs. PROE",
+    subtitle = "Do teams that pay their QBs more pass more? (2016–2025)",
+    alt = "Scatter plot of NFL team-seasons from 2016 to 2025. The x-axis shows the percent of the salary cap each team spent on QBs who played, and the y-axis shows the team's pass rate over expected. Points are colored by season, and a straight trend line is drawn through them."
+  ) +
+  theme_bw()
+```
 
 ## References
 
-NFL play-by-play data, 2016–2025 (used to calculate PROE)
-nflverse, nflverse-data
-https://github.com/nflverse/nflverse-data/releases/tag/pbp
-Accessed: December 4, 2026
-
-NFL team logos (used in the scatter plot)
-ESPN, NFL Teams
-https://www.espn.com/nfl/teams
-Accessed: December 4, 2026
-
-NFL win-loss records and points scored, 2016–2025 (used for points per game)
-ESPN, NFL Standings
-https://www.espn.com/nfl/standings/_/group/league
-Accessed: December 4, 2026
+- **NFL play-by-play data, 2016–2025** (used to calculate PROE): nflverse, <https://github.com/nflverse/nflverse-data/releases/tag/pbp>, accessed December 4, 2026
+- **NFL team logos** (used in the scatter plot): ESPN, <https://www.espn.com/nfl/teams>, accessed December 4, 2026
+- **NFL win-loss records and points scored, 2016–2025**: ESPN, <https://www.espn.com/nfl/standings/_/group/league>, accessed December 4, 2026
+- **QB salaries, 2016–2025**: Over The Cap, <https://overthecap.com>, accessed December 6, 2026
+- **NFL regular season player stats, 2016–2025**: nflverse, <https://github.com/nflverse/nflverse-data/releases/tag/stats_player>, accessed December 6, 2026
+- **NFL salary cap by season**: NFL.com, <https://www.nfl.com/news/nfl-salary-cap>, accessed December 6, 2026
