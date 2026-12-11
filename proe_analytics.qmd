@@ -1,5 +1,5 @@
 ---
-title: "Placeholder"
+title: "Analysis of Pass Rate Over Expectation"
 subtitle: "STAT 184"
 author:
   - "Nick Kasper"
@@ -39,6 +39,8 @@ execute:
 ```{r}
 #| label: lst-pbp-data-code
 #| lst-cap: "Code Chunk for Importing Needed Play-By-Play Data and tidyverse library"
+# author: Andrew
+# reviewer: __
 
 # Import the tidyverse
 library(tidyverse)
@@ -60,6 +62,8 @@ pbp2025 <- read_csv("necessary_files/play_by_play_2025.csv") |> select(season, s
 ```{r}
 #| label: lst-proe-wrangling-code
 #| lst-cap: "Code Chunk for Wrangling PROE Data"
+# author: Andrew
+# reviewer: __
 
 # Stack all 10 seasons into one table
 allPbp <- bind_rows(pbp2016, pbp2017, pbp2018, pbp2019, pbp2020, pbp2021, pbp2022, pbp2023, pbp2024, pbp2025)
@@ -83,7 +87,9 @@ proeAll <- allPbp |>
 ```{r}
 #| label: lst-write-proe-csv-code
 #| lst-cap: "Code Chunk for Writing the PROE 2016-2025 CSV"
-#| execute: false
+#| eval: false
+# author: Andrew
+# reviewer: __
 
 # Save PROE data into a new csv file
 write_csv(proeAll, "proe_2016_2025.csv")
@@ -95,6 +101,8 @@ write_csv(proeAll, "proe_2016_2025.csv")
 ```{r}
 #| label: lst-loading-libraries-and-pbp-csv-code
 #| lst-cap: "Code Chunk for Importing Needed Libraries and 2016-2025 PROE Data"
+# author: Andrew
+# reviewer: __
 
 # Step 1A: store the play-by-play from 2016-25 in a variable
 pbp_2016_2025 <- read_csv("necessary_files/proe_2016_2025.csv")
@@ -110,6 +118,8 @@ library(kableExtra)
 ```{r}
 #| label: lst-avgproe-code
 #| lst-cap: "Code Chunk for Tidying and Calculating Avg PROE by Team"
+# author: Andrew
+# reviewer: __
 
 # Step 2: Calculate the avg PROE over last ten seasons by team
 avg_proe <- pbp_2016_2025 |>
@@ -138,6 +148,8 @@ avg_proe <- pbp_2016_2025 |>
 ```{r}
 #| label: lst-standings-code
 #| lst-cap: "Code Chunk for Importing Needed NFL Standings"
+# author: Andrew
+# reviewer: __
 
 # Step 3: Load the standings of the last ten seasons for each nfl team
 standings_2025 <- read_html(
@@ -195,6 +207,8 @@ standings_2016 <- read_html(
 ```{r}
 #| label: lst-avg-win-pct-code
 #| lst-cap: "Code Chunk for Calculating Average Win Percentage Over Last Ten Seasons"
+# author: Andrew
+# reviewer: __
 
 # Step 4: wrangle and tidy the standings data
 ## [[1]] select the first table from each webpage and bind them together
@@ -241,6 +255,8 @@ avg_win_pct_2016_2025 <- bind_rows(
 ```{r}
 #| label: lst-teams-abbreviation-code
 #| lst-cap: "Code Chunk for Matching NFL Teams to Their Abbreviation"
+# author: Andrew
+# reviewer: __
 
 # Step 5: Match full team names to abbreviations
 team_lookup <- tribble(
@@ -284,6 +300,8 @@ team_lookup <- tribble(
 ```{r}
 #| label: lst-avg-proe-avg-winpct-code
 #| lst-cap: "Code Chunk for Matching Team Logos to Their Team"
+# author: Andrew
+# reviewer: __
 
 # Step 6: combine win percentage and avg PROE over last ten seasons
 avg_proe_avg_winpct <- avg_win_pct_2016_2025 |>
@@ -312,6 +330,8 @@ avg_proe_avg_winpct <- avg_win_pct_2016_2025 |>
 ```{r}
 #| label: lst-mean-avg-winpct-and-mean-avg-proe-code
 #| lst-cap: "Code Chunk Finding the Mean of Avg PROE and Avg Win pct"
+# author: Andrew
+# reviewer: __
 
 # Step 7A: Find the mean of the average PROE and 
 # win pct over the last ten seasons
@@ -323,6 +343,8 @@ mean_win_pct <- mean(avg_proe_avg_winpct$avg_win_pct, na.rm = TRUE)
 ```{r}
 #| label: lst-distance-from-means-code
 #| lst-cap: "Code Chunk Finding the Mean of Avg PROE and Avg Win pct"
+# author: Andrew
+# reviewer: __
 
 # Step 7B: Find the furthest distance from the mean average PROE
 # and mean average win percentages
@@ -341,6 +363,8 @@ win_pct_distance <- max(
 ```{r}
 #| label: lst-winpct-proe-cartesian-code
 #| lst-cap: "Code Chunk for Creating the Average PROE by Average Win Percentage Graph"
+# author: Andrew
+# reviewer: __
 
 # Step 7C: Create the graph
 avg_win_pct_by_proe_plot <- avg_proe_avg_winpct |>
@@ -370,6 +394,8 @@ avg_win_pct_by_proe_plot <- avg_proe_avg_winpct |>
 #| fig-alt: "Scatter plot of NFL teams’ average PROE and win percentage from 2016–2025, with team logos, mean lines, and an upward-sloping regression line with a shaded confidence band."
 #| aria-describedby: proe-graph-description
 #| echo: false
+# author: Andrew
+# reviewer: __
 
 avg_win_pct_by_proe_plot
 
@@ -382,6 +408,8 @@ Long Description: A scatter plot titled “Average PROE and Win Percentage, 2016
 ```{r}
 #| label: lst-import-rushing-data-code
 #| lst-cap: "Code Chunk for Importing Rushing Data"
+# author: Andrew
+# reviewer: __
 
 # Step 9: Import rushing data
 rushing_2025 <- read_html(
@@ -459,6 +487,8 @@ rushing_2016 <- rushing_2016[[1]]
 ```{r}
 #| label: lst-combine-rushing-data-code
 #| lst-cap: "Code Chunk for Combining the Rushing DataFrames Into One"
+# author: Andrew
+# reviewer: __
 
 # Step 10: combine the rushing data
 all_rushing <- bind_rows(
@@ -477,6 +507,8 @@ all_rushing <- bind_rows(
 ```{r}
 #| label: lst-clean-rushing-data-code
 #| lst-cap: "Code Chunk for Cleaning the Rushing Data"
+# author: Andrew
+# reviewer: __
 
 # Step 11: clean and summarize the rushing data
 clean_rushing <- all_rushing |>
@@ -506,6 +538,8 @@ clean_rushing <- all_rushing |>
 ```{r}
 #| label: lst-join-rushing-proe-winpct-code
 #| lst-cap: "Code Chunk for Joining Rushing Data with PROE and Win Percentage"
+# author: Andrew
+# reviewer: __
 
 # Step 12: add PROE and win percentage to the rushing table
 rushing_proe_winpct <- clean_rushing |>
@@ -530,6 +564,8 @@ rushing_proe_winpct <- clean_rushing |>
 ```{r}
 #| label: lst-top5-bottom5-code
 #| lst-cap: "Code Chunk for Selecting the Top and Bottom Five PROE Teams"
+# author: Andrew
+# reviewer: __
 
 # Step 13: select the top and bottom five teams by PROE
 top_5_proe_rushing <- rushing_proe_winpct |>
@@ -555,6 +591,8 @@ bottom_5_proe_rushing <- rushing_proe_winpct |>
 ```{r}
 #| label: lst-combine-top5-bottom5-code
 #| lst-cap: "Code Chunk for Combining the Top and Bottom 5 DataFrames"
+# author: Andrew
+# reviewer: __
 
 # Step 14: combine the groups and select the table columns
 proe_rushing_table <- bind_rows(
@@ -580,6 +618,8 @@ proe_rushing_table <- bind_rows(
 ```{r}
 #| label: lst-PROE-by-rushing-code
 #| lst-cap: "Code Chunk for Creating the PROE by Rushing Table"
+# author: Andrew
+# reviewer: __
 
 # Step 15: create a formatted table and save it in a variable
 proe_rushing_table |>
@@ -613,6 +653,8 @@ proe_rushing_table |>
 #| fig-pos: H
 #| fig-alt: Placeholder
 #| aria-describedby: Placeholder
+# author: Andrew
+# reviewer: __
 
 # Step 16: Display the formatted table
 proe_rushing_table
