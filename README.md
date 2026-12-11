@@ -26,6 +26,6 @@ Use this section to explain the structure of your repo. This should help visitor
 
 
 ## Authors
-Andrew Speer- 
+Andrew Speer- andrewjspeer@gmail.com
 Nick Kasper- 
 Colin Thurow- thurowcolin8@gmail.com
