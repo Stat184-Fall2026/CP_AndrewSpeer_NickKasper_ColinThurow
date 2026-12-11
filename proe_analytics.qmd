@@ -1,19 +1,46 @@
 ---
-title: "Placeholder"
+title: "Analysis of Pass Rate Over Expectation"
 subtitle: "STAT 184"
-authors: "Andrew Speer"
+author:
+  - "Nick Kasper"
+  - "Colin Thurow"
+  - "Andrew Speer"
 date: "Dec. 7, 2026"
 date-modified: now
-format: html
+format:
+  pdf:
+    toc: false
+    number-sections: true
+    number-depth: 5
+    fig-align: center
+    cap-location: top
+    geometry:
+      - top=1in
+      - left=1in
+      - right=1in
+      - bottom=1in
+    colorlinks: true
+
 execute:
   echo: false
   message: false
   warning: false
 ---
+# Introduction
+
+# Data Provenance
+
+# FAIR and CARE principles
+
+# Case Attributes
+
+# Pass Rate Over Expectation Compared to Win Percentage Over the 2016-2025 Seasons
 
 ```{r}
 #| label: lst-pbp-data-code
 #| lst-cap: "Code Chunk for Importing Needed Play-By-Play Data and tidyverse library"
+# author: Andrew
+# reviewer: __
 
 # Import the tidyverse
 library(tidyverse)
@@ -35,6 +62,8 @@ pbp2025 <- read_csv("necessary_files/play_by_play_2025.csv") |> select(season, s
 ```{r}
 #| label: lst-proe-wrangling-code
 #| lst-cap: "Code Chunk for Wrangling PROE Data"
+# author: Andrew
+# reviewer: __
 
 # Stack all 10 seasons into one table
 allPbp <- bind_rows(pbp2016, pbp2017, pbp2018, pbp2019, pbp2020, pbp2021, pbp2022, pbp2023, pbp2024, pbp2025)
@@ -58,9 +87,11 @@ proeAll <- allPbp |>
 ```{r}
 #| label: lst-write-proe-csv-code
 #| lst-cap: "Code Chunk for Writing the PROE 2016-2025 CSV"
-#| execute: false
+#| eval: false
+# author: Andrew
+# reviewer: __
 
-# Save PROE data into a new csv file 
+# Save PROE data into a new csv file
 write_csv(proeAll, "proe_2016_2025.csv")
 
 ```
@@ -70,6 +101,8 @@ write_csv(proeAll, "proe_2016_2025.csv")
 ```{r}
 #| label: lst-loading-libraries-and-pbp-csv-code
 #| lst-cap: "Code Chunk for Importing Needed Libraries and 2016-2025 PROE Data"
+# author: Andrew
+# reviewer: __
 
 # Step 1A: store the play-by-play from 2016-25 in a variable
 pbp_2016_2025 <- read_csv("necessary_files/proe_2016_2025.csv")
@@ -77,17 +110,21 @@ pbp_2016_2025 <- read_csv("necessary_files/proe_2016_2025.csv")
 # Step 1B: load necessary libraries
 library(rvest)
 library(ggimage)
+library(knitr)
+library(kableExtra)
 
 ```
 
 ```{r}
 #| label: lst-avgproe-code
 #| lst-cap: "Code Chunk for Tidying and Calculating Avg PROE by Team"
+# author: Andrew
+# reviewer: __
 
 # Step 2: Calculate the avg PROE over last ten seasons by team
 avg_proe <- pbp_2016_2025 |>
   rename(team_abbrev = team) |>
-  ## some nfl teams have moved over the last 10 years, so give them the 
+  ## some nfl teams have moved over the last 10 years, so give them the
   ## abbreviation of the current team
   mutate(
     team_abbrev = case_when(
@@ -108,10 +145,11 @@ avg_proe <- pbp_2016_2025 |>
 
 ```
 
-
 ```{r}
 #| label: lst-standings-code
 #| lst-cap: "Code Chunk for Importing Needed NFL Standings"
+# author: Andrew
+# reviewer: __
 
 # Step 3: Load the standings of the last ten seasons for each nfl team
 standings_2025 <- read_html(
@@ -169,6 +207,8 @@ standings_2016 <- read_html(
 ```{r}
 #| label: lst-avg-win-pct-code
 #| lst-cap: "Code Chunk for Calculating Average Win Percentage Over Last Ten Seasons"
+# author: Andrew
+# reviewer: __
 
 # Step 4: wrangle and tidy the standings data
 ## [[1]] select the first table from each webpage and bind them together
@@ -215,6 +255,8 @@ avg_win_pct_2016_2025 <- bind_rows(
 ```{r}
 #| label: lst-teams-abbreviation-code
 #| lst-cap: "Code Chunk for Matching NFL Teams to Their Abbreviation"
+# author: Andrew
+# reviewer: __
 
 # Step 5: Match full team names to abbreviations
 team_lookup <- tribble(
@@ -258,6 +300,8 @@ team_lookup <- tribble(
 ```{r}
 #| label: lst-avg-proe-avg-winpct-code
 #| lst-cap: "Code Chunk for Matching Team Logos to Their Team"
+# author: Andrew
+# reviewer: __
 
 # Step 6: combine win percentage and avg PROE over last ten seasons
 avg_proe_avg_winpct <- avg_win_pct_2016_2025 |>
@@ -284,31 +328,353 @@ avg_proe_avg_winpct <- avg_win_pct_2016_2025 |>
 ```
 
 ```{r}
-#| label: lst-avg-winpct-avg-proe-plot-code
-#| lst-cap: "Code Chunk for Graphing 'avg_win_pct_by_proe_plot'"
+#| label: lst-mean-avg-winpct-and-mean-avg-proe-code
+#| lst-cap: "Code Chunk Finding the Mean of Avg PROE and Avg Win pct"
+# author: Andrew
+# reviewer: __
 
-# Step 7: create and store a plot of average
-# win percentage against average PROE
+# Step 7A: Find the mean of the average PROE and 
+# win pct over the last ten seasons
+mean_proe <- mean(avg_proe_avg_winpct$avg_proe, na.rm = TRUE)
+mean_win_pct <- mean(avg_proe_avg_winpct$avg_win_pct, na.rm = TRUE)
+
+```
+
+```{r}
+#| label: lst-distance-from-means-code
+#| lst-cap: "Code Chunk Finding the Mean of Avg PROE and Avg Win pct"
+# author: Andrew
+# reviewer: __
+
+# Step 7B: Find the furthest distance from the mean average PROE
+# and mean average win percentages
+proe_distance <- max(
+  abs(avg_proe_avg_winpct$avg_proe - mean_proe),
+  na.rm = TRUE
+) * 1.1 ## multiply by 1.1 to leave some space along the edges
+
+win_pct_distance <- max(
+  abs(avg_proe_avg_winpct$avg_win_pct - mean_win_pct),
+  na.rm = TRUE
+) * 1.1 ## multiply by 1.1 to leave some space along the edges
+
+```
+
+```{r}
+#| label: lst-winpct-proe-cartesian-code
+#| lst-cap: "Code Chunk for Creating the Average PROE by Average Win Percentage Graph"
+# author: Andrew
+# reviewer: __
+
+# Step 7C: Create the graph
 avg_win_pct_by_proe_plot <- avg_proe_avg_winpct |>
-  ggplot(mapping = aes(x = avg_proe, y = avg_win_pct)) +
+  ggplot(aes(x = avg_proe, y = avg_win_pct)) +
   geom_smooth(method = "lm", formula = y ~ x) +
-  coord_cartesian() +
-  geom_image(mapping = aes(image = teamLogo), size = 0.06)
+  geom_vline(xintercept = mean_proe, linetype = "dashed") +
+  geom_hline(yintercept = mean_win_pct, linetype = "dashed") +
+  geom_image(aes(image = teamLogo), size = 0.06) +
+  labs(
+    x = "Average Pass Rate Over Expectation (percentage points)",
+    y = "Average Win Percentage"
+  ) +
+  coord_cartesian(
+    xlim = c(mean_proe - proe_distance, mean_proe + proe_distance),
+    ylim = c(mean_win_pct - win_pct_distance,
+             mean_win_pct + win_pct_distance),
+    expand = FALSE
+  )
 
 ```
 
 ```{r}
 #| label: fig-avg-winpct-proe-graph
-#| fig-cap: "Average Calcium Level per Year by Treatment Type"
+#| fig-cap: "Average PROE and Win Percentage, 2016–2025. Each logo represents one NFL team's average regular-season values. Dashed lines mark the averages across teams. The blue line shows a linear regression, and the shaded band represents its 95% confidence interval. Sources: nflverse play-by-play data and NFL.com standings."
 #| fig-pos: H
-#| fig-alt: Placeholder
-#| aria-describedby: Placeholder
+#| fig-align: center
+#| fig-alt: "Scatter plot of NFL teams’ average PROE and win percentage from 2016–2025, with team logos, mean lines, and an upward-sloping regression line with a shaded confidence band."
+#| aria-describedby: proe-graph-description
+#| echo: false
+# author: Andrew
+# reviewer: __
 
-# Step 8: Display the plot
 avg_win_pct_by_proe_plot
 
 ```
 
-::: {#Placeholder}
-Long Description: A grouped bar chart titled “Average Calcium Level per Year by Treatment Type” compares average calcium levels for two treatment groups across four time points. The horizontal axis is labeled “Year” and lists Initial, Year1, Year2, and Year3; the vertical axis is labeled “Average Calcium Level,” with marked values at 0, 20, 40, and 60. Coral bars represent the diet/exercise treatment, and teal bars represent the null treatment. At Initial, the bars are about 69 and 72, respectively; at Year1, about 70 and 73; at Year2, about 71 and 72; and at Year3, about 64 and 65. The null-treatment bars are slightly higher at every time point. Both groups peak around Year1–Year2 and decline by Year3.
+::: {#proe-graph-description}
+Long Description: A scatter plot titled “Average PROE and Win Percentage, 2016–2025” shows NFL teams’ average pass rate over expectation and average win percentage across the regular seasons. Each team is represented by its logo. The horizontal axis measures average PROE in percentage points, and the vertical axis measures average win percentage. A blue regression line slopes upward from left to right, surrounded by a broad gray shaded confidence band. Black dashed lines mark the mean PROE and mean win percentage, intersecting near zero PROE and 50% wins. The team logos are spread across the chart, with the Chiefs highest and farthest right and the Jets lowest. The background is light gray with white gridlines.
 :::
+
+```{r}
+#| label: lst-import-rushing-data-code
+#| lst-cap: "Code Chunk for Importing Rushing Data"
+# author: Andrew
+# reviewer: __
+
+# Step 9: Import rushing data
+rushing_2025 <- read_html(
+  "https://www.nfl.com/stats/team-stats/offense/rushing/2025/reg/all"
+) |>
+  html_table(fill = TRUE)
+
+rushing_2025 <- rushing_2025[[1]]
+
+rushing_2024 <- read_html(
+  "https://www.nfl.com/stats/team-stats/offense/rushing/2024/reg/all"
+) |>
+  html_table(fill = TRUE)
+
+rushing_2024 <- rushing_2024[[1]]
+
+rushing_2023 <- read_html(
+  "https://www.nfl.com/stats/team-stats/offense/rushing/2023/reg/all"
+) |>
+  html_table(fill = TRUE)
+
+rushing_2023 <- rushing_2023[[1]]
+
+rushing_2022 <- read_html(
+  "https://www.nfl.com/stats/team-stats/offense/rushing/2022/reg/all"
+) |>
+  html_table(fill = TRUE)
+
+rushing_2022 <- rushing_2022[[1]]
+
+rushing_2021 <- read_html(
+  "https://www.nfl.com/stats/team-stats/offense/rushing/2021/reg/all"
+) |>
+  html_table(fill = TRUE)
+
+rushing_2021 <- rushing_2021[[1]]
+
+rushing_2020 <- read_html(
+  "https://www.nfl.com/stats/team-stats/offense/rushing/2020/reg/all"
+) |>
+  html_table(fill = TRUE)
+
+rushing_2020 <- rushing_2020[[1]]
+
+rushing_2019 <- read_html(
+  "https://www.nfl.com/stats/team-stats/offense/rushing/2019/reg/all"
+) |>
+  html_table(fill = TRUE)
+
+rushing_2019 <- rushing_2019[[1]]
+
+rushing_2018 <- read_html(
+  "https://www.nfl.com/stats/team-stats/offense/rushing/2018/reg/all"
+) |>
+  html_table(fill = TRUE)
+
+rushing_2018 <- rushing_2018[[1]]
+
+rushing_2017 <- read_html(
+  "https://www.nfl.com/stats/team-stats/offense/rushing/2017/reg/all"
+) |>
+  html_table(fill = TRUE)
+
+rushing_2017 <- rushing_2017[[1]]
+
+rushing_2016 <- read_html(
+  "https://www.nfl.com/stats/team-stats/offense/rushing/2016/reg/all"
+) |>
+  html_table(fill = TRUE)
+
+rushing_2016 <- rushing_2016[[1]]
+
+```
+
+```{r}
+#| label: lst-combine-rushing-data-code
+#| lst-cap: "Code Chunk for Combining the Rushing DataFrames Into One"
+# author: Andrew
+# reviewer: __
+
+# Step 10: combine the rushing data
+all_rushing <- bind_rows(
+  rushing_2016, rushing_2017, rushing_2018,
+  rushing_2019, rushing_2020, rushing_2021,
+  rushing_2022, rushing_2023, rushing_2024,
+  rushing_2025
+  ) |>
+  ## can't have spaces in column labels so rename it
+  rename("rush_yds" = `Rush Yds`) |>
+  ## keep only the columns needed for the table
+  select(c(Team, Att, rush_yds, YPC))
+
+```
+
+```{r}
+#| label: lst-clean-rushing-data-code
+#| lst-cap: "Code Chunk for Cleaning the Rushing Data"
+# author: Andrew
+# reviewer: __
+
+# Step 11: clean and summarize the rushing data
+clean_rushing <- all_rushing |>
+  ## some teams have changed names over the last decade so make sure the team
+  ## has the same name in the data so that there aren't calculation errors
+  mutate(
+    team = str_squish(Team),
+    team = str_sub(team, 1, nchar(team) / 2),
+    team = str_squish(team),
+    team = case_when(
+      team %in% c("Football Team", "Redskins") ~ "Commanders",
+      .default = team
+    )
+  ) |>
+  ## calculate the avg rushing attempts, yards, and yards per carry by team
+  ## over the last ten seasons
+  group_by(team) |>
+  summarise(
+    avg_attempts_per_year = mean(Att),
+    avg_yards_per_year = mean(rush_yds),
+    avg_ypc_per_year = mean(YPC),
+    .groups = "drop"
+  )
+
+```
+
+```{r}
+#| label: lst-join-rushing-proe-winpct-code
+#| lst-cap: "Code Chunk for Joining Rushing Data with PROE and Win Percentage"
+# author: Andrew
+# reviewer: __
+
+# Step 12: add PROE and win percentage to the rushing table
+rushing_proe_winpct <- clean_rushing |>
+  ## add the selected columns in 'avg_proe_avg_winpct' to 'clean_rushing'
+  ## by team name
+  left_join(
+    avg_proe_avg_winpct |>
+      ## select only the last word in 'team' so that it matches 'clean_rushing'
+      mutate(nickname = word(team, -1)) |>
+      select(
+        nickname,
+        full_team = team,
+        team_abbrev,
+        avg_proe,
+        avg_win_pct
+      ),
+    by = c("team" = "nickname")
+  )
+
+```
+
+```{r}
+#| label: lst-top5-bottom5-code
+#| lst-cap: "Code Chunk for Selecting the Top and Bottom Five PROE Teams"
+# author: Andrew
+# reviewer: __
+
+# Step 13: select the top and bottom five teams by PROE
+top_5_proe_rushing <- rushing_proe_winpct |>
+  ## select the first 5 teams when we arrange it in
+  ## descending order by 'avg_proe' as they have the higheset avg PROE
+  arrange(desc(avg_proe)) |>
+  slice(1:5) |>
+  ## add a column called 'group' so that we know if the team
+  ## is in the top or bottom five
+  mutate(group = "Top five PROE")
+
+bottom_5_proe_rushing <- rushing_proe_winpct |>
+  ## select the first 5 teams when we arrange it in
+  ## ascending order by 'avg_proe' as they have the lowest avg PROE
+  arrange(avg_proe) |>
+  slice(1:5) |>
+  ## add a column called 'group' so that we know if the team
+  ## is in the top or bottom five
+  mutate(group = "Bottom five PROE")
+
+```
+
+```{r}
+#| label: lst-combine-top5-bottom5-code
+#| lst-cap: "Code Chunk for Combining the Top and Bottom 5 DataFrames"
+# author: Andrew
+# reviewer: __
+
+# Step 14: combine the groups and select the table columns
+proe_rushing_table <- bind_rows(
+  top_5_proe_rushing,
+  bottom_5_proe_rushing
+) |>
+  ## make 'avg_win_pct' into an actual percentage
+  mutate(
+    avg_win_pct = avg_win_pct * 100
+  ) |>
+  select(
+    group,
+    full_team,
+    avg_proe,
+    avg_win_pct,
+    avg_attempts_per_year,
+    avg_yards_per_year,
+    avg_ypc_per_year
+  )
+
+```
+
+```{r}
+#| label: lst-PROE-by-rushing-code
+#| lst-cap: "Code Chunk for Creating the PROE by Rushing Table"
+# author: Andrew
+# reviewer: __
+
+# Step 15: create a formatted table and save it in a variable
+proe_rushing_table |>
+  kbl(
+    ## number of digits each column rounds to
+    digits = c(0, 0, 2, 3, 1, 1, 2),
+    ## give the columns meaningful names
+    col.names = c(
+      "Group",
+      "Team",
+      "Avg PROE",
+      "Avg Win Pct",
+      "Avg Rush Attempts per Season",
+      "Avg Rush Yards per Season",
+      "Avg YPC per Season"
+    ),
+    booktabs = TRUE,
+    row.names = FALSE
+  ) |>
+  kable_styling(
+    full_width = FALSE,
+    position = "center",
+    font_size = 9
+  )
+
+```
+
+```{r}
+#| label: tbl-avg-proe-by-avg-rushing
+#| fig-cap: "Rushing Statistics for the Top and Bottom Five PROE Teams, 2016–2025"
+#| fig-pos: H
+#| fig-alt: Placeholder
+#| aria-describedby: Placeholder
+# author: Andrew
+# reviewer: __
+
+# Step 16: Display the formatted table
+proe_rushing_table
+
+```
+
+# Synthesis
+
+# Author Contribution
+
+# References Section
+
+# GenAI Disclosure
+
+## Pass Rate Over Expectation Compared to Win Percentage Over the 2016-2025 Seasons GenAI-Use
+
+Andrew used the ASU Image Accessibility AI Tool on 12/9/26, which uses the GPT-4o model by OpenAI. Andrew uploaded a PNG version of the Average PROE and Win Percentage, 2016-2025 Graph. Andrew provided the following additional prompt: "Average PROE on the x-axis, Average Win Percentage on the y-axis. Both are over the last ten seasons of the NFL (2016-2025). The blue line is a regression line. The points are individual NFL teams. The dashed lines represent the mean average PROE on the x-axis and the mean average win percentage on the y-axis. It is a coord cartesian graph."
+
+Andrew received the following verbatim results:
+
+Alt Text: Scatter plot of NFL teams’ average PROE and win percentage from 2016–2025, with team logos, mean lines, and an upward-sloping regression line with a shaded confidence band.
+
+Long description: A scatter plot titled “Average PROE and Win Percentage, 2016–2025” shows NFL teams’ average pass rate over expectation and average win percentage across the regular seasons. Each team is represented by its logo. The horizontal axis measures average PROE in percentage points, and the vertical axis measures average win percentage. A blue regression line slopes upward from left to right, surrounded by a broad gray shaded confidence band. Black dashed lines mark the mean PROE and mean win percentage, intersecting near zero PROE and 50% wins. The team logos are spread across the chart, with the Chiefs highest and farthest right and the Jets lowest. The background is light gray with white gridlines.
