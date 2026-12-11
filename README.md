@@ -1,6 +1,6 @@
 # Pass Rate Over Expected and NFL Team Performance
 
-This repo explores how an NFL team's Pass Rate Over Expected (PROE) relates to its performance and team building, including winning percentage, scoring, yards per game and quarterback salary, across the 2016–2025 seasons.
+This repo explores how an NFL team's Pass Rate Over Expected (PROE) relates to its performance and team building, including winning percentage, scoring (PPG),  and quarterback salary, across the 2016–2025 seasons.
 
 ## Overview
 
