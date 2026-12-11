@@ -1,0 +1,55 @@
+---
+title: "PROE_analytics"
+format: html
+---
+
+```{r}
+#| echo: false
+## Wrangling the code
+library(tidyverse)
+
+# read each season and keep only the columns we need
+pbp2016 <- read_csv("necessary_files/play_by_play_2016.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2017 <- read_csv("necessary_files/play_by_play_2017.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2018 <- read_csv("necessary_files/play_by_play_2018.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2019 <- read_csv("necessary_files/play_by_play_2019.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2020 <- read_csv("necessary_files/play_by_play_2020.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2021 <- read_csv("necessary_files/play_by_play_2021.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2022 <- read_csv("necessary_files/play_by_play_2022.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2023 <- read_csv("necessary_files/play_by_play_2023.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2024 <- read_csv("necessary_files/play_by_play_2024.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+pbp2025 <- read_csv("necessary_files/play_by_play_2025.csv") |> select(season, season_type, posteam, pass, xpass, pass_oe)
+
+# stack all 10 seasons into one table
+allPbp <- bind_rows(pbp2016, pbp2017, pbp2018, pbp2019, pbp2020,
+                      pbp2021, pbp2022, pbp2023, pbp2024, pbp2025)
+
+# PROE for every team-season
+proeAll <- allPbp |>
+  filter(season_type == "REG") |>
+  drop_na(posteam, pass_oe) |>
+  group_by(season, posteam) |>
+  summarize(
+    plays = n(),
+    passRate = mean(pass),
+    expPassRate = mean(xpass),
+    proe = mean(pass_oe),
+    .groups = "drop"
+  ) |>
+  rename(team = posteam)
+
+```
+
+```{r}
+#| execute: false
+#| echo: false
+
+# save it into a new csv file 
+write_csv(proeAll, "proe_2016_2025.csv")
+
+```
+
+# Average Pass Rate Over Expectation by Average Winning Percentage Over the Last Ten Seasons
+
+```{r}
+proe_2016_2025 <- read.csv("proe_2016_2025.csv")

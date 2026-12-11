@@ -1,10 +1,12 @@
-# Project Title
+# Pass Rate Over Expected and NFL Team Performance
 
-Write a 1-2 sentences that quickly and clearly convey what your repo is for.
+This repo explores how an NFL team's Pass Rate Over Expected (PROE) relates to its performance and team building, including winning percentage, scoring, yards per game and quarterback salary, across the 2016–2025 seasons.
 
 ## Overview
 
-Expand on those introductory sentences with a brief but informative description of your project's purpose and goals. This section should help visitors decide whether they should dig deeper into your repo/project.
+Coaches have to decide on every play whether to run or pass. Pass Rate Over Expected (PROE) measures how often a team passes compared to how often an average team would pass in the same situation (down, distance, field position, score and time left). A positive PROE means a team passes more than expected; a negative PROE means it runs more than expected.
+
+Our main question is: How does a team's PROE relate to its success on the field and how it builds its roster?
 
 ### Interesting Insight (Optional)
 
@@ -24,5 +26,6 @@ Use this section to explain the structure of your repo. This should help visitor
 
 
 ## Authors
-
-Give information about who are the authors of the project and how people can get in touch if they have questions.
+Andrew Speer- 
+Nick Kasper- 
+Colin Thurow- thurowcolin8@gmail.com
