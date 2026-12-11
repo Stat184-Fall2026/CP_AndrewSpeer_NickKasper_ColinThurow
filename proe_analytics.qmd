@@ -661,6 +661,311 @@ proe_rushing_table
 
 ```
 
+# Pass Rate Over Expectation Compared to Points per Game Over the 2016-2025 Seasons
+
+```{r}
+#| label: load-packages
+# Step 1: Load packages ----
+library(tidyverse) # Wrangling and plotting
+library(rvest) # Scraping ESPN
+library(ggimage) # Team logos on the plot
+library(knitr) # Making tables
+library(kableExtra) # Styling tables
+```
+
+## Data Wrangling
+
+The data wrangling code is in the Code Appendix. Its output is hidden here to keep the report readable.
+
+```{r}
+#| label: wrangle-pbp
+#| eval: false
+# Step 2: Calculate PROE from the play-by-play data ----
+
+## Step 2A: Function to read one season of play-by-play data ----
+# The files are in a subfolder, so the path needs
+#   "necessary_files/" in front
+# Improve: I had 10 read_csv() lines that were almost the same, so I made
+#   a function instead
+readSeason <- function(year) {
+  read_csv(
+    file = str_c("necessary_files/play_by_play_", year, ".csv") # File name
+  ) |>
+    select(season, season_type, posteam, pass_oe) # Columns I need
+}
+
+## Step 2B: Read all 10 seasons and stack them into one table ----
+allPbp <- bind_rows(
+  readSeason(year = 2016), 
+  readSeason(year = 2017),
+  readSeason(year = 2018), 
+  readSeason(year = 2019),
+  readSeason(year = 2020), 
+  readSeason(year = 2021),
+  readSeason(year = 2022), 
+  readSeason(year = 2023),
+  readSeason(year = 2024), 
+  readSeason(year = 2025)
+)
+
+## Step 2C: Find PROE for every team in every season ----
+proeAll <- allPbp |>
+  filter(season_type == "REG") |> # Keep regular season games only
+  drop_na(posteam, pass_oe) |> # Remove plays with missing values
+  group_by(season, posteam) |> # One group per team per season
+  summarize(
+    proe = mean(pass_oe), # Pass rate over expected
+    .groups = "drop"
+  ) |>
+  rename(team = posteam) # Rename posteam to team
+
+## Step 2D: Save the PROE data as a new csv ----
+write_csv(x = proeAll, file = "proe_2016_2025.csv")
+```
+
+```{r}
+#| label: scrape-espn
+#| eval: false
+# Step 3: Scrape standings from ESPN ----
+# This only needs to run once, so it's skipped when rendering
+# Improve: Pro Football Reference blocked my scraper, so I switched to ESPN
+
+## Step 3A: Function to scrape one season's standings ----
+scrapeStandings <- function(year) {
+  espnTables <- read_html(
+    x = str_c(
+      "https://www.espn.com/nfl/standings/_/season/", year, "/group/league"
+    )
+  ) |>
+    html_elements(css = "table") |> # Find the tables on the page
+    html_table() # Turn them into data frames
+
+  # Table 1 has the team names and table 2 has the stats
+  bind_cols(espnTables[[1]], espnTables[[2]]) |>
+    mutate(season = year) # Add a column for the season
+}
+
+## Step 3B: Scrape all 10 seasons and stack them into one table ----
+standingsRaw <- bind_rows(
+  scrapeStandings(year = 2016), 
+  scrapeStandings(year = 2017),
+  scrapeStandings(year = 2018), 
+  scrapeStandings(year = 2019),
+  scrapeStandings(year = 2020), 
+  scrapeStandings(year = 2021),
+  scrapeStandings(year = 2022), 
+  scrapeStandings(year = 2023),
+  scrapeStandings(year = 2024), 
+  scrapeStandings(year = 2025)
+)
+
+## Step 3C: Save the standings as a new csv ----
+write_csv(x = standingsRaw, file = "espn_standings_raw.csv")
+```
+
+```{r}
+#| label: load-data
+#| output: false
+# Step 4: Load the saved data ----
+# Improve: rendering failed until I ran the scraping chunk once to make
+#   espn_standings_raw.csv
+proeAll <- read_csv(file = "proe_2016_2025.csv")
+
+standingsRaw <- read_csv(
+  file = "espn_standings_raw.csv"
+)
+
+# Check: should be 320 rows (32 teams x 10 seasons)
+str(object = proeAll)
+```
+
+```{r}
+#| label: tidy-standings
+#| output: false
+# Step 5: Clean the standings ----
+standings <- standingsRaw |>
+  rename(teamRaw = 1, ties = T) |> # Rename the team name and ties columns
+  mutate(
+    # Give each team the same abbreviation as the play-by-play data,
+    #   using its nickname since the names have extra text on them
+    team = case_when(
+      str_detect(string = teamRaw, pattern = "Cardinals") ~ "ARI",
+      str_detect(string = teamRaw, pattern = "Falcons") ~ "ATL",
+      str_detect(string = teamRaw, pattern = "Ravens") ~ "BAL",
+      str_detect(string = teamRaw, pattern = "Bills") ~ "BUF",
+      str_detect(string = teamRaw, pattern = "Panthers") ~ "CAR",
+      str_detect(string = teamRaw, pattern = "Bears") ~ "CHI",
+      str_detect(string = teamRaw, pattern = "Bengals") ~ "CIN",
+      str_detect(string = teamRaw, pattern = "Browns") ~ "CLE",
+      str_detect(string = teamRaw, pattern = "Cowboys") ~ "DAL",
+      str_detect(string = teamRaw, pattern = "Broncos") ~ "DEN",
+      str_detect(string = teamRaw, pattern = "Lions") ~ "DET",
+      str_detect(string = teamRaw, pattern = "Packers") ~ "GB",
+      str_detect(string = teamRaw, pattern = "Texans") ~ "HOU",
+      str_detect(string = teamRaw, pattern = "Colts") ~ "IND",
+      str_detect(string = teamRaw, pattern = "Jaguars") ~ "JAX",
+      str_detect(string = teamRaw, pattern = "Chiefs") ~ "KC",
+      str_detect(string = teamRaw, pattern = "Rams") ~ "LA",
+      str_detect(string = teamRaw, pattern = "Chargers") ~ "LAC", # Was SD
+      str_detect(string = teamRaw, pattern = "Raiders") ~ "LV", # Was OAK
+      str_detect(string = teamRaw, pattern = "Dolphins") ~ "MIA",
+      str_detect(string = teamRaw, pattern = "Vikings") ~ "MIN",
+      str_detect(string = teamRaw, pattern = "Patriots") ~ "NE",
+      str_detect(string = teamRaw, pattern = "Saints") ~ "NO",
+      str_detect(string = teamRaw, pattern = "Giants") ~ "NYG",
+      str_detect(string = teamRaw, pattern = "Jets") ~ "NYJ",
+      str_detect(string = teamRaw, pattern = "Eagles") ~ "PHI",
+      str_detect(string = teamRaw, pattern = "Steelers") ~ "PIT",
+      str_detect(string = teamRaw, pattern = "Seahawks") ~ "SEA",
+      str_detect(string = teamRaw, pattern = "49ers") ~ "SF",
+      str_detect(string = teamRaw, pattern = "Buccaneers") ~ "TB",
+      str_detect(string = teamRaw, pattern = "Titans") ~ "TEN",
+      str_detect(string = teamRaw, pattern = "Washington") ~ "WAS"
+    ),
+    games = W + L + ties, # Games played
+    ppg = PF / games # Points per game
+  ) |>
+  select(season, team, teamRaw, ppg) # Keep only the columns I need
+
+# Check: every season should have 32 teams
+count(x = standings, season)
+
+# Check: should be 0 rows, meaning every team got an abbreviation
+standings |>
+  filter(is.na(team)) |>
+  distinct(teamRaw)
+```
+
+```{r}
+#| label: join-data
+#| output: false
+# Step 6: Join the PROE data and the standings ----
+teamSeason <- left_join(
+  x = proeAll,
+  y = standings,
+  by = c("team", "season") # Match rows by team and season
+)
+
+# Check: should be 320 rows and 0 missing points per game
+teamSeason |>
+  summarize(
+    rows = n(),
+    missingPpg = sum(is.na(ppg))
+  )
+```
+
+## Data Visualization
+
+@fig-proe-ppg shows a clear trend: teams that pass more than expected tend to score more points. Most teams sit close to the league averages, but the teams in the upper-right corner pass more than expected and score more than average. Kansas City is the clearest example. The Chiefs passed about eight percentage points more than expected over the 10 seasons, the most of any team, and averaged about 26.6 points per game, among the highest in the league. At the other end, teams like the Jets, Giants and Browns sit in the bottom-left corner, running more than expected and struggling to score. The upward trend line shows that, on average, the more a team leans toward passing, the more points it scores.
+
+```{r}
+#| label: fig-proe-ppg
+#| fig-cap: "Average PROE and points per game for every NFL team, 2016-2025"
+# Step 7: Scatter plot of PROE vs. points per game ----
+
+## Step 7A: Average each team over all 10 seasons ----
+teamAverages <- teamSeason |>
+  group_by(team) |> # One group per team
+  summarize(
+    seasons = n(), # Should be 10 for every team
+    avgProe = mean(proe), # Average PROE
+    avgPpg = mean(ppg) # Average points per game
+  ) |>
+  mutate(
+    # ESPN's logo links use lowercase abbreviations, and the Rams and
+    #   Washington use different ones
+    espnAbbr = case_when(
+      team == "LA" ~ "lar",
+      team == "WAS" ~ "wsh",
+      .default = str_to_lower(string = team)
+    ),
+    # Build the link to each team's logo
+    teamLogo = str_c(
+      "https://a.espncdn.com/i/teamlogos/nfl/500/", espnAbbr, ".png"
+    )
+  )
+
+## Step 7B: League averages for the dashed lines ----
+leagueAverages <- teamAverages |>
+  summarize(
+    leagueProe = mean(avgProe),
+    leaguePpg = mean(avgPpg)
+  )
+
+## Step 7C: Make the scatter plot ----
+teamAverages |>
+  ggplot(
+    mapping = aes(
+      x = avgProe,
+      y = avgPpg
+    )
+  ) +
+  geom_smooth( # Trend line
+    method = "lm", # Straight line
+    formula = y ~ x,
+    se = FALSE, # No shaded band around the line
+    color = "gray60"
+  ) +
+  geom_image(mapping = aes(image = teamLogo), size = 0.07) + # Team logos
+  geom_vline( # Dashed line at the league average PROE
+    data = leagueAverages,
+    mapping = aes(xintercept = leagueProe),
+    linetype = "dashed"
+  ) +
+  geom_hline( # Dashed line at the league average points per game
+    data = leagueAverages,
+    mapping = aes(yintercept = leaguePpg),
+    linetype = "dashed"
+  ) +
+  labs(
+    title = "Do NFL Teams That Pass More Than Expected Score More?",
+    subtitle = "Team averages, 2016-2025 (dashed lines = league averages)",
+    x = "Pass Rate Over Expected (PROE, %)",
+    y = "Points per Game",
+    caption = "Sources: nflverse play-by-play data, ESPN standings"
+  ) +
+  theme_bw()
+```
+
+Long Description: A scatter plot compares NFL teams’ average pass rate over expected with points scored per game from 2016–2025. Each team is represented by its logo. The horizontal axis shows Pass Rate Over Expected (PROE, %) and ranges from about −6 to 9; the vertical axis shows Points per Game and ranges from 17.5 to 27. The logos are spread across a white chart with light-gray gridlines. Black dashed lines mark the league averages, at approximately 0% PROE and 22.8 points per game. A thick gray trend line slopes upward from left to right. The Chiefs logo appears at the upper right, while the Jets logo is near the lower left.
+
+{{< pagebreak >}}
+
+## Table
+
+```{r}
+#| label: tbl-proe-tiers
+#| tbl-cap: "Points per game by PROE tier, NFL regular seasons 2016-2025"
+# Step 8: Put each team-season into a PROE tier ----
+tierTable <- teamSeason |>
+  group_by(season) |> # Make the tiers separately for each season
+  mutate(
+    topCutoff = quantile(proe, probs = 0.75), # Top 8 teams are above this
+    bottomCutoff = quantile(proe, probs = 0.25), # Bottom 8 are below this
+    tier = case_when(
+      proe > topCutoff ~ "Top 8 (Pass-Heavy)",
+      proe < bottomCutoff ~ "Bottom 8 (Run-Heavy)",
+      .default = "Middle 16"
+    )
+  ) |>
+  group_by(tier) |> # One group per tier
+  summarize(
+    avgProe = mean(proe), # Average PROE in each tier
+    avgPpg = mean(ppg) # Average points per game in each tier
+  )
+
+# Step 9: Make and style the table ----
+tierTable |>
+  kable(
+    col.names = c("PROE Tier", "Avg. PROE (%)", "Points per Game"),
+    digits = c(0, 1, 1), # Decimal places for each column
+    align = c("l", "c", "c")
+  ) |>
+  kable_classic(lightable_options = "striped", font_size = 16)
+```
+
+@tbl-proe-tiers backs up what the chart shows. To build the tiers, I ranked teams by PROE within each season and split them into the eight most pass-heavy teams, the middle 16 and the eight most run-heavy teams. Across all 10 seasons, the pass-heavy tier averaged about 25.5 points per game, compared with 22.2 for the middle 16 and 21.3 for the run-heavy tier. Points per game go down from one tier to the next, and the gap between the top and bottom tiers is more than four points a game. Still, these are averages, and passing more doesn't guarantee points for every team. The best offenses likely pass more because they have quarterbacks who can make it work, so who is throwing the ball matters as much as how often.
+
 # Synthesis
 
 # Author Contribution
@@ -678,3 +983,13 @@ Andrew received the following verbatim results:
 Alt Text: Scatter plot of NFL teams’ average PROE and win percentage from 2016–2025, with team logos, mean lines, and an upward-sloping regression line with a shaded confidence band.
 
 Long description: A scatter plot titled “Average PROE and Win Percentage, 2016–2025” shows NFL teams’ average pass rate over expectation and average win percentage across the regular seasons. Each team is represented by its logo. The horizontal axis measures average PROE in percentage points, and the vertical axis measures average win percentage. A blue regression line slopes upward from left to right, surrounded by a broad gray shaded confidence band. Black dashed lines mark the mean PROE and mean win percentage, intersecting near zero PROE and 50% wins. The team logos are spread across the chart, with the Chiefs highest and farthest right and the Jets lowest. The background is light gray with white gridlines.
+
+## Pass Rate Over Expectation Compared to Points per Game Over the 2016-2025 Seasons GenAI-Use
+
+Colin used the ASU Image Accessibility AI Tool on 12/11/26, which uses the GPT-4o model by OpenAI. Colin uploaded a PNG version of the PROE vs. points per game graph.
+
+Colin received the following verbatim results:
+
+Alt Text: Scatter plot of NFL team logos showing a general upward relationship between pass rate over expected and points per game, with dashed league-average lines.
+
+Long description: A scatter plot compares NFL teams' average pass rate over expected with points scored per game from 2016–2025. Each team is represented by its logo. The horizontal axis shows Pass Rate Over Expected (PROE, %) and ranges from about −6 to 9; the vertical axis shows Points per Game and ranges from 17.5 to 27. The logos are spread across a white chart with light-gray gridlines. Black dashed lines mark the league averages, at approximately 0% PROE and 22.8 points per game. A thick gray trend line slopes upward from left to right. The Chiefs logo appears at the upper right, while the Jets logo is near the lower left. The chart sits on a white page.
