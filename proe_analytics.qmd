@@ -27,12 +27,20 @@ execute:
   warning: false
 ---
 # Introduction
+On every play, NFL coaches decide whether to run or pass, and over the past decade many teams have started passing more often. Pass Rate Over Expected (PROE) measures how often a team passes compared to what an average team would do in the same situation, so it shows a team's play-calling style beyond just how much it throws. In this report, we explore whether teams that pass more than expected see better results. We compare PROE to three measures of team performance and team building from 2016–2025: win percentage, points per game and quarterback salary.
 
 # Data Provenance
 
+Our data comes from four sources, covering the 2016–2025 NFL regular seasons. The play-by-play data comes from nflverse, an open-source project that collects the NFL's official play-by-play records and posts one CSV file per season on GitHub. Each row is one play, and the files include pass_oe, nflverse's estimate of how much more often a team passed than expected based on the down, distance, field position, score and time left. We averaged pass_oe for each team and season to calculate PROE. To compare PROE with team performance, we scraped points per game from ESPN's standings, win percentage and rushing statistics from NFL.com, and quarterback salaries from Over The Cap. We saved the scraped data as CSV files in our repository so our results can be reproduced even if the websites change.
+
 # FAIR and CARE principles
 
+**FAIR Principles:** Our data mostly meets the FAIR principles. The play-by-play data comes from nflverse, an open-source project that posts free, well-documented CSV files for each season on GitHub, which makes it easy to find, access and reuse. Our standings, team statistics and quarterback salaries come from ESPN, NFL.com and Over The Cap, which are free to view, although some sites, like Pro Football Reference, sometimes block scraping. The website data also needed cleaning before we could join it, since team names included extra text and some teams changed names or cities over the 10 seasons. Finally, our PROE values rely on nflverse's expected pass rate model, so they are estimates rather than direct counts.
+
+**CARE Principles:** Our data carries little risk under the CARE principles, since it only covers on-field performance and widely reported salaries of professional athletes in their public roles. It does not include private or sensitive information, such as health records or personal details. However, players have little control over how this data is collected and used, and its benefits go mostly to teams, media and fans rather than the players themselves. To use the data responsibly, we summarize results at the team level, cite every source, and include our code so others can reproduce our work. We use quarterback salaries only to compare team performance, not to judge individual players.
+
 # Case Attributes
+Each case in our data is one NFL team in one regular season, giving 320 cases (32 teams across the 2016–2025 seasons). Each case is identified by the team's abbreviation and the season. Our main attribute is Pass Rate Over Expected (PROE), the average of pass_oe across all of a team's plays that season, measured in percentage points. A positive PROE means a team passed more than expected, and a negative PROE means it ran more than expected. To measure team performance, we added points per game from ESPN, win percentage and rushing statistics (attempts, yards and yards per carry) from NFL.com, and quarterback salary from Over The Cap. For some visualizations, we averaged these attributes across all 10 seasons, so each case became one team.
 
 # Pass Rate Over Expectation Compared to Win Percentage Over the 2016-2025 Seasons
 
@@ -673,9 +681,6 @@ library(knitr) # Making tables
 library(kableExtra) # Styling tables
 ```
 
-## Data Wrangling
-
-The data wrangling code is in the Code Appendix. Its output is hidden here to keep the report readable.
 
 ```{r}
 #| label: wrangle-pbp
@@ -993,3 +998,13 @@ Colin received the following verbatim results:
 Alt Text: Scatter plot of NFL team logos showing a general upward relationship between pass rate over expected and points per game, with dashed league-average lines.
 
 Long description: A scatter plot compares NFL teams' average pass rate over expected with points scored per game from 2016–2025. Each team is represented by its logo. The horizontal axis shows Pass Rate Over Expected (PROE, %) and ranges from about −6 to 9; the vertical axis shows Points per Game and ranges from 17.5 to 27. The logos are spread across a white chart with light-gray gridlines. Black dashed lines mark the league averages, at approximately 0% PROE and 22.8 points per game. A thick gray trend line slopes upward from left to right. The Chiefs logo appears at the upper right, while the Jets logo is near the lower left. The chart sits on a white page.
+
+# Code Appendix
+
+```{r}
+#| label: code-appendix
+#| ref.label: !expr knitr::all_labels()
+#| echo: true
+#| eval: false
+```
+
