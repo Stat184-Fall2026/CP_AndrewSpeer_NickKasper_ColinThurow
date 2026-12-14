@@ -408,7 +408,7 @@ avg_win_pct_by_proe_plot <- avg_proe_avg_winpct |>
 #| aria-describedby: proe-graph-description
 #| echo: false
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 avg_win_pct_by_proe_plot
 
@@ -701,6 +701,8 @@ These findings apply to teams selected at the extremes of PROE and should not be
 
 ```{r}
 #| label: load-packages
+# author: Colin
+# reviewer: Nick
 # Step 1: Load packages ----
 library(tidyverse) # Wrangling and plotting
 library(rvest) # Scraping ESPN
@@ -713,6 +715,8 @@ library(kableExtra) # Styling tables
 ```{r}
 #| label: wrangle-pbp
 #| eval: false
+# author: Colin
+# reviewer: Nick
 # Step 2: Calculate PROE from the play-by-play data ----
 
 ## Step 2A: Function to read one season of play-by-play data ----
@@ -759,6 +763,8 @@ write_csv(x = proeAll, file = "proe_2016_2025.csv")
 ```{r}
 #| label: scrape-espn
 #| eval: false
+# author: Colin
+# reviewer: Nick
 # Step 3: Scrape standings from ESPN ----
 # This only needs to run once, so it's skipped when rendering
 # Improve: Pro Football Reference blocked my scraper, so I switched to ESPN
@@ -799,6 +805,8 @@ write_csv(x = standingsRaw, file = "espn_standings_raw.csv")
 ```{r}
 #| label: load-data
 #| output: false
+# author: Colin
+# reviewer: Nick
 # Step 4: Load the saved data ----
 # Improve: rendering failed until I ran the scraping chunk once to make
 #   espn_standings_raw.csv
@@ -815,6 +823,8 @@ str(object = proeAll)
 ```{r}
 #| label: tidy-standings
 #| output: false
+# author: Colin
+# reviewer: Nick
 # Step 5: Clean the standings ----
 standings <- standingsRaw |>
   rename(teamRaw = 1, ties = T) |> # Rename the team name and ties columns
@@ -872,6 +882,8 @@ standings |>
 ```{r}
 #| label: join-data
 #| output: false
+# author: Colin
+# reviewer: Nick
 # Step 6: Join the PROE data and the standings ----
 teamSeason <- left_join(
   x = proeAll,
@@ -894,6 +906,8 @@ teamSeason |>
 ```{r}
 #| label: fig-proe-ppg
 #| fig-cap: "Average PROE and points per game for every NFL team, 2016-2025"
+# author: Colin
+# reviewer: Nick
 # Step 7: Scatter plot of PROE vs. points per game ----
 
 ## Step 7A: Average each team over all 10 seasons ----
@@ -969,6 +983,8 @@ Long Description: A scatter plot compares NFL teams’ average pass rate over ex
 ```{r}
 #| label: tbl-proe-tiers
 #| tbl-cap: "Points per game by PROE tier, NFL regular seasons 2016-2025"
+# author: Colin
+# reviewer: Nick
 # Step 8: Put each team-season into a PROE tier ----
 tierTable <- teamSeason |>
   group_by(season) |> # Make the tiers separately for each season
@@ -1194,7 +1210,7 @@ evidence this is why general managers pay them as they do.
 #| fig-pos: H
 #| fig-align: center
 #| fig-alt: "Scatter-plot showing every highest paid QB per team (who played most of the season) 
-#| from the seasons 2016-2025.The QBs are placed based on the percent of the salary cap,
+#| from the seasons 2016-2025. The QBs are placed based on the percent of the salary cap,
 #| and the team's PROE. Colored by season, slight upward slope shown with black trend line."
 #| aria-describedby: qb-graph-description
 # author: Nick
@@ -1210,7 +1226,7 @@ where a QB played half the games), one for each of the highest paid QBs per team
 10 seasons (2016-2025). The x-axis shows the percent of the salary cap that the QB took 
 up, and it ranges from 0% to 20%. The y-axis shows the PROE, and ranges from around -13 
 to 12. Each dot is colored on a scale that goes from purple (2016) to yellow
-(2025). There is a big grouping of the dots around the 0-5% range,and then again at the 
+(2025). There is a big grouping of the dots around the 0-5% range, and then again at the 
 10-15% range. A black trend line is shown, and it shows a very slight positive increase, 
 with a grey 95% confidence interval around it. There are points all around this line, and 
 it is on a white background, with gray grid lines, and the key on the right. 
@@ -1254,7 +1270,7 @@ more than expected, 2023 Patrick Mahomes had the highest with an 8.38, and Ryan 
 had the lowest with about a -9.9 in 2022. Russell Wilson is the only name to appear on 
 their twice, having a 8.5 point difference in back-to-back seasons. The total salary cap 
 almost doubled, going from 155 mil in 2016 to 279 mil in 2025. All of the shares of the cap 
-stayed similar, only ranging from 14-20%. This goes to show that the most expensives QBs, 
+stayed similar, only ranging from 14-20%. This goes to show that the most expensive QBs, 
 don't always show a pass heavy offense. 
 
 There are some limitations to this analysis. A lot of the good QBs can be rookies, 
