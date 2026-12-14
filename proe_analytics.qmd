@@ -971,6 +971,274 @@ tierTable |>
 
 @tbl-proe-tiers backs up what the chart shows. To build the tiers, I ranked teams by PROE within each season and split them into the eight most pass-heavy teams, the middle 16 and the eight most run-heavy teams. Across all 10 seasons, the pass-heavy tier averaged about 25.5 points per game, compared with 22.2 for the middle 16 and 21.3 for the run-heavy tier. Points per game go down from one tier to the next, and the gap between the top and bottom tiers is more than four points a game. Still, these are averages, and passing more doesn't guarantee points for every team. The best offenses likely pass more because they have quarterbacks who can make it work, so who is throwing the ball matters as much as how often.
 
+# Pass Rate Over Expectation Compared to Quarterback Salary Over the 2016-2025 Seasons
+
+The quarterback is usually the most expensive player on each NFL team's roster. 
+I expect that since this is the case, the team could build their offense around this 
+player. With this, we can expect the teams to pass more then they are expected, 
+when they spend more money on their QBs. In order to test this, we took salary cap
+data from Over the Cap, and data from nflverse player stats, and combined it with
+our PROE statistics from 2016-2025. I made sure to only account for QBs who played 
+for more than half of the season, since there were times where the starter got injured. 
+I did this because I wanted the team PROE for the season to be a representation of 
+the QB. I looked at the highest paid QB per season, and then graphed every highest
+paid QB for each team for all 10 years. Since the salary cap almost doubled within 
+those years, I looked at the percent of the total cap the QB took up. 
+
+```{r}
+#| label: lst-qb-proe-data-code
+
+# Step 1. Load all needed packages
+library(tidyverse)
+
+# Step 2. Read the PROE file we already made
+proeAll <- read_csv("necessary_files/proe_2016_2025.csv") |>
+  mutate(team = case_when(        #old team abbreviation -> new
+    team == "OAK" ~ "LV",
+    team == "SD" ~ "LAC",
+    team == "STL" ~ "LA",
+    TRUE ~ team
+  ))
+
+```
+
+```{r}
+#| label: lst-qb-salary-code
+
+# Step 3. Read and stack all of the salaries
+qb2016 <- read_csv("necessary_files/qb_salaries_2016.csv")
+qb2017 <- read_csv("necessary_files/qb_salaries_2017.csv")
+qb2018 <- read_csv("necessary_files/qb_salaries_2018.csv")
+qb2019 <- read_csv("necessary_files/qb_salaries_2019.csv")
+qb2020 <- read_csv("necessary_files/qb_salaries_2020.csv")
+qb2021 <- read_csv("necessary_files/qb_salaries_2021.csv")
+qb2022 <- read_csv("necessary_files/qb_salaries_2022.csv")
+qb2023 <- read_csv("necessary_files/qb_salaries_2023.csv")
+qb2024 <- read_csv("necessary_files/qb_salaries_2024.csv")
+qb2025 <- read_csv("necessary_files/qb_salaries_2025.csv")
+
+# Step 4. Turns "$10,000,000" into 10000000
+qbSalary <- bind_rows(qb2016, qb2017, qb2018, qb2019, qb2020,
+                      qb2021, qb2022, qb2023, qb2024, qb2025) |>
+  mutate(capNumber = parse_number(capNumber))
+
+# Step 5. Make names match that are different in the files
+qbSalary <- qbSalary |>
+  mutate(player = case_when(
+    player == "Matt Stafford" ~ "Matthew Stafford",
+    player == "A.J. McCarron" ~ "AJ McCarron",
+    player == "E.J. Manuel" ~ "EJ Manuel",
+    player == "Phillip Walker" ~ "PJ Walker",
+    TRUE ~ player
+  ))
+
+```
+
+```{r}
+#| label: lst-qb-stats-code
+
+# Step 6. Take into account what qbs actually played
+stats2016 <- read_csv("necessary_files/stats_player_reg_2016.csv") |> select(player_display_name, position, season, games, attempts)
+stats2017 <- read_csv("necessary_files/stats_player_reg_2017.csv") |> select(player_display_name, position, season, games, attempts)
+stats2018 <- read_csv("necessary_files/stats_player_reg_2018.csv") |> select(player_display_name, position, season, games, attempts)
+stats2019 <- read_csv("necessary_files/stats_player_reg_2019.csv") |> select(player_display_name, position, season, games, attempts)
+stats2020 <- read_csv("necessary_files/stats_player_reg_2020.csv") |> select(player_display_name, position, season, games, attempts)
+stats2021 <- read_csv("necessary_files/stats_player_reg_2021.csv") |> select(player_display_name, position, season, games, attempts)
+stats2022 <- read_csv("necessary_files/stats_player_reg_2022.csv") |> select(player_display_name, position, season, games, attempts)
+stats2023 <- read_csv("necessary_files/stats_player_reg_2023.csv") |> select(player_display_name, position, season, games, attempts)
+stats2024 <- read_csv("necessary_files/stats_player_reg_2024.csv") |> select(player_display_name, position, season, games, attempts)
+stats2025 <- read_csv("necessary_files/stats_player_reg_2025.csv") |> select(player_display_name, position, season, games, attempts)
+
+seasonStats <- bind_rows(stats2016, stats2017, stats2018, stats2019, stats2020,
+                         stats2021, stats2022, stats2023, stats2024, stats2025)
+
+# Step 7. Qbs that were in at least one game and threw one pass
+qbsPlayed <- seasonStats |>
+  filter(position == "QB",
+         games >= 1,
+         attempts > 0) |>
+  select(player_display_name, season, games)
+
+# Step 8. Find any names that are different in files (add to step 5)
+unmatched <- anti_join(qbSalary, qbsPlayed,
+                       by = c("player" = "player_display_name", "season"))
+
+qbPlayed <- qbSalary |>
+  inner_join(qbsPlayed, by = c("player" = "player_display_name", "season"))
+
+# Keep only QBs who played at least half the season (9+ games)
+qbPlayed <- qbPlayed |>
+  filter(games >= 9)
+
+```
+
+```{r}
+#| label: lst-qb-combine-code
+
+# Step 9. Combine everything
+qbTeam <- qbPlayed |>
+  group_by(season, team) |>
+  summarize(qbCap = max(capNumber),   # highest-paid QB who played 9+ games
+            qbsUsed = n(),            # number of QBs the team played
+            .groups = "drop")
+
+#Matches all team names to the abbreviations
+teamLookup <- tibble(
+  team = c("Cardinals", "Falcons", "Ravens", "Bills", "Panthers", "Bears",
+           "Bengals", "Browns", "Cowboys", "Broncos", "Lions", "Packers",
+           "Texans", "Colts", "Jaguars", "Chiefs", "Rams", "Chargers",
+           "Raiders", "Dolphins", "Vikings", "Patriots", "Saints", "Giants",
+           "Jets", "Eagles", "Steelers", "Seahawks", "49ers", "Buccaneers",
+           "Titans", "Commanders", "Redskins", "Football Team"),
+  teamAbbr = c("ARI", "ATL", "BAL", "BUF", "CAR", "CHI",
+               "CIN", "CLE", "DAL", "DEN", "DET", "GB",
+               "HOU", "IND", "JAX", "KC", "LA", "LAC",
+               "LV", "MIA", "MIN", "NE", "NO", "NYG",
+               "NYJ", "PHI", "PIT", "SEA", "SF", "TB",
+               "TEN", "WAS", "WAS", "WAS")
+)
+
+qbTeam <- qbTeam |>
+  left_join(teamLookup, by = "team")
+
+# Step 10. Turn the highest-paid QB's salary into a percent of the salary cap
+salaryCap <- read_csv("necessary_files/salary_cap.csv")
+
+qbTeam <- qbTeam |>
+  left_join(salaryCap, by = "season") |>
+  mutate(qbCapPct = qbCap / cap * 100)
+
+# Step 11. Join to the PROE
+qbProe <- qbTeam |>
+  left_join(proeAll, by = c("teamAbbr" = "team", "season"))
+
+```
+
+```{r}
+#| label: lst-qb-proe-plot-code
+
+# Step 12. Make the table and graph
+## Graph the QB spending by PROE
+qbProePlot <- ggplot(qbProe, aes(x = qbCapPct, y = proe)) +
+  geom_point(aes(color = factor(season))) +    # factor() = one color per season
+  geom_smooth(method = "lm", formula = y ~ x, color = "black") +
+  scale_color_viridis_d() +                     # distinct, colorblind-friendly colors
+  labs(x = "Highest-paid QB who played (% of salary cap)",
+       y = "Pass rate over expected (PROE)",
+       color = "Season") +
+  theme_bw()
+
+```
+
+## Data Visualization
+
+@fig-qb-proe-graph shows a slightly positive relationship between the percent of the 
+salary cap a team's highest-paid QB took up and that team's PROE. The line goes from 
+about -1 PROE for the teams where the QB had almost 0% of the cap, to about 2.5 PROE 
+for the teams whose QBs had almost 20% of the cap. But the points are spread all over
+the place, and there isn't a strong positive relationship. There are QBs who have below
+5% of the salary cap, who have above a 10 PROE, and with that, there are many QBs 
+who have more than 10% of the salary cap, and are in the negatives when it comes
+to PROE. This goes to show that teams usually spend the most money per single player 
+(QB) for things other than just passing. There are things like leadership and experience 
+that also go into account. Some strong teams don't need the QB as much if they have 
+a run heavy team, but this doesn't mean the QB is bad by any means. There is a slight 
+linkage between a QB passing more than expected based on money, but there's no clear 
+evidence this is why general managers pay them as they do. 
+
+
+```{r}
+#| label: fig-qb-proe-graph
+#| fig-cap: "Highest-Paid Quarterback's Share of the Salary Cap and Team PROE, 2016–2025. 
+#| Each point is one NFL team in one regular season, colored by season. The black line 
+#| shows a linear regression, and the shaded band represents its 95% confidence interval. 
+#| Sources: Over The Cap, nflverse, and NFL.com."
+#| fig-pos: H
+#| fig-align: center
+#| fig-alt: "Scatter-plot showing every highest paid QB per team (who played most of the season) 
+#| from the seasons 2016-2025.The QBs are placed based on the percent of the salary cap,
+#| and the team's PROE. Colored by season, slight upward slope shown with black trend line."
+#| aria-describedby: qb-graph-description
+# author: Nick
+# reviewer: __
+
+qbProePlot
+
+```
+
+::: {#qb-graph-description}
+Long Description: The scatter plot shows about 320 dots (some teams didn't have a season 
+where a QB played half the games), one for each of the highest paid QBs per team, for 
+10 seasons (2016-2025). The x-axis shows the percent of the salary cap that the QB took 
+up, and it ranges from 0% to 20%. The y-axis shows the PROE, and ranges from around -13 
+to 12. Each dot is colored on a scale that goes from purple (2016) to yellow
+(2025). There is a big grouping of the dots around the 0-5% range,and then again at the 
+10-15% range. A black trend line is shown, and it shows a very slight positive increase, 
+with a grey 95% confidence interval around it. There are points all around this line, and 
+it is on a white background, with gray grid lines, and the key on the right. 
+:::
+
+## Table
+
+```{r}
+#| label: tbl-top-qbs
+#| tbl-cap: "Highest-paid quarterback each season (minimum 9 games) and his team's PROE, 2016-2025"
+# author: Nick
+# reviewer: __
+
+# Table: Shows the highest-paid QB each year (9+ games), with team PROE
+topQbs <- qbPlayed |>
+  left_join(salaryCap, by = "season") |>
+  mutate(capPct = capNumber / cap * 100) |>       # % of that year's cap
+  left_join(teamLookup, by = "team") |>
+  left_join(proeAll, by = c("teamAbbr" = "team", "season")) |>
+  group_by(season) |>
+  filter(capPct == max(capPct)) |>
+  ungroup() |>
+  select(season, player, team, capNumber, capPct, games, proe) |>
+  arrange(season)
+
+topQbs |>
+  mutate(capNumber = format(capNumber, big.mark = ",")) |>
+  kable(
+    col.names = c("Season", "QB", "Team", "Cap",
+                  "% of Cap", "Games", "Team PROE"),
+    digits = c(0, 0, 0, 0, 1, 0, 2),
+    booktabs = TRUE,
+    linesep = ""
+  )
+
+```
+
+@tbl-top-qbs shows the highest paid QBs for the season (who played at least 9 games), 
+for all 10 seasons that were looked at. Only 5 of the teams had a PROE where they passed 
+more than expected, 2023 Patrick Mahomes had the highest with an 8.38, and Ryan Tannehill 
+had the lowest with about a -9.9 in 2022. Russell Wilson is the only name to appear on 
+their twice, having a 8.5 point difference in back-to-back seasons. The total salary cap 
+almost doubled, going from 155 mil in 2016 to 279 mil in 2025. All of the shares of the cap 
+stayed similar, only ranging from 14-20%. This goes to show that the most expensives QBs, 
+don't always show a pass heavy offense. 
+
+There are some limitations to this analysis. A lot of the good QBs can be rookies, 
+who are often on very cheap rookie contracts, which makes the salary not a reliable 
+sign of how the QB is. This only shows the relationship between cost and passing more,
+not causation. The head coach and the offensive coordinator also have a giant influence 
+on the plays being called, meaning it's not always up to the QB on if the team runs or 
+passes. 
+
+```{r}
+#| label: lst-qb-write-csv-code
+#| lst-cap: "Code Chunk for Saving the QB Data as CSV Files"
+#| eval: false
+# author: Nick
+# reviewer: __
+
+# Save all into a single csv file
+write_csv(qbProe, "qb_proe_2016_2025.csv")
+write_csv(topQbs, "top_qbs.csv")
+
+```
+
 # Synthesis
 
 # Author Contribution
