@@ -677,6 +677,8 @@ formatted_proe_rushing_tbl <- proe_rushing_table |>
 
 ```
 
+{{< pagebreak >}}
+
 ```{r}
 #| label: tbl-avg-proe-by-avg-rushing
 #| tbl-cap: "Average Rushing Statistics for the Five Highest- and Lowest-PROE Teams, 2016–2025"
