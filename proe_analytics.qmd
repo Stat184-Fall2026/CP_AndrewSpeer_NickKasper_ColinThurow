@@ -28,12 +28,20 @@ execute:
 ---
 
 # Introduction
+On every play, NFL coaches decide whether to run or pass, and over the past decade many teams have started passing more often. Pass Rate Over Expected (PROE) measures how often a team passes compared to what an average team would do in the same situation, so it shows a team's play-calling style beyond just how much it throws. In this report, we explore whether teams that pass more than expected see better results. We compare PROE to three measures of team performance and team building from 2016–2025: win percentage, points per game and quarterback salary.
 
 # Data Provenance
 
+Our data comes from four sources, covering the 2016–2025 NFL regular seasons. The play-by-play data comes from nflverse, an open-source project that collects the NFL's official play-by-play records and posts one CSV file per season on GitHub. Each row is one play, and the files include pass_oe, nflverse's estimate of how much more often a team passed than expected based on the down, distance, field position, score and time left. We averaged pass_oe for each team and season to calculate PROE. To compare PROE with team performance, we scraped points per game from ESPN's standings, win percentage and rushing statistics from NFL.com, and quarterback salaries from Over The Cap. We saved the scraped data as CSV files in our repository so our results can be reproduced even if the websites change.
+
 # FAIR and CARE principles
 
+**FAIR Principles:** Our data mostly meets the FAIR principles. The play-by-play data comes from nflverse, an open-source project that posts free, well-documented CSV files for each season on GitHub, which makes it easy to find, access and reuse. Our standings, team statistics and quarterback salaries come from ESPN, NFL.com and Over The Cap, which are free to view, although some sites, like Pro Football Reference, sometimes block scraping. The website data also needed cleaning before we could join it, since team names included extra text and some teams changed names or cities over the 10 seasons. Finally, our PROE values rely on nflverse's expected pass rate model, so they are estimates rather than direct counts.
+
+**CARE Principles:** Our data carries little risk under the CARE principles, since it only covers on-field performance and widely reported salaries of professional athletes in their public roles. It does not include private or sensitive information, such as health records or personal details. However, players have little control over how this data is collected and used, and its benefits go mostly to teams, media and fans rather than the players themselves. To use the data responsibly, we summarize results at the team level, cite every source, and include our code so others can reproduce our work. We use quarterback salaries only to compare team performance, not to judge individual players.
+
 # Case Attributes
+Each case in our data is one NFL team in one regular season, giving 320 cases (32 teams across the 2016–2025 seasons). Each case is identified by the team's abbreviation and the season. Our main attribute is Pass Rate Over Expected (PROE), the average of pass_oe across all of a team's plays that season, measured in percentage points. A positive PROE means a team passed more than expected, and a negative PROE means it ran more than expected. To measure team performance, we added points per game from ESPN, win percentage and rushing statistics (attempts, yards and yards per carry) from NFL.com, and quarterback salary from Over The Cap. For some visualizations, we averaged these attributes across all 10 seasons, so each case became one team.
 
 {{< pagebreak >}}
 
@@ -47,7 +55,7 @@ We compare each team’s average regular-season PROE and win percentage across t
 #| label: lst-pbp-data-code
 #| lst-cap: "Code Chunk for Importing Needed Play-By-Play Data and tidyverse library"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick 
 
 # Import the tidyverse
 library(tidyverse)
@@ -70,7 +78,7 @@ pbp2025 <- read_csv("necessary_files/play_by_play_2025.csv") |> select(season, s
 #| label: lst-proe-wrangling-code
 #| lst-cap: "Code Chunk for Wrangling PROE Data"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Stack all 10 seasons into one table
 allPbp <- bind_rows(pbp2016, pbp2017, pbp2018, pbp2019, pbp2020, pbp2021, pbp2022, pbp2023, pbp2024, pbp2025)
@@ -96,7 +104,7 @@ proeAll <- allPbp |>
 #| lst-cap: "Code Chunk for Writing the PROE 2016-2025 CSV"
 #| eval: false
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Save PROE data into a new csv file
 write_csv(proeAll, "necessary_files/proe_2016_2025.csv")
@@ -107,7 +115,7 @@ write_csv(proeAll, "necessary_files/proe_2016_2025.csv")
 #| label: lst-loading-libraries-and-pbp-csv-code
 #| lst-cap: "Code Chunk for Importing Needed Libraries and 2016-2025 PROE Data"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 1A: store the play-by-play from 2016-25 in a variable
 pbp_2016_2025 <- read_csv("necessary_files/proe_2016_2025.csv")
@@ -124,7 +132,7 @@ library(kableExtra)
 #| label: lst-avgproe-code
 #| lst-cap: "Code Chunk for Tidying and Calculating Avg PROE by Team"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 2: Calculate the avg PROE over last ten seasons by team
 avg_proe <- pbp_2016_2025 |>
@@ -154,7 +162,7 @@ avg_proe <- pbp_2016_2025 |>
 #| label: lst-standings-code
 #| lst-cap: "Code Chunk for Importing Needed NFL Standings"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 3: Load the standings of the last ten seasons for each nfl team
 standings_2025 <- read_html(
@@ -213,7 +221,7 @@ standings_2016 <- read_html(
 #| label: lst-avg-win-pct-code
 #| lst-cap: "Code Chunk for Calculating Average Win Percentage Over Last Ten Seasons"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 4: wrangle and tidy the standings data
 ## [[1]] select the first table from each webpage and bind them together
@@ -261,7 +269,7 @@ avg_win_pct_2016_2025 <- bind_rows(
 #| label: lst-teams-abbreviation-code
 #| lst-cap: "Code Chunk for Matching NFL Teams to Their Abbreviation"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 5: Match full team names to abbreviations
 team_lookup <- tribble(
@@ -306,7 +314,7 @@ team_lookup <- tribble(
 #| label: lst-avg-proe-avg-winpct-code
 #| lst-cap: "Code Chunk for Matching Team Logos to Their Team"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 6: combine win percentage and avg PROE over last ten seasons
 avg_proe_avg_winpct <- avg_win_pct_2016_2025 |>
@@ -336,7 +344,7 @@ avg_proe_avg_winpct <- avg_win_pct_2016_2025 |>
 #| label: lst-mean-avg-winpct-and-mean-avg-proe-code
 #| lst-cap: "Code Chunk Finding the Mean of Avg PROE and Avg Win pct"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 7A: Find the mean of the average PROE and 
 # win pct over the last ten seasons
@@ -349,7 +357,7 @@ mean_win_pct <- mean(avg_proe_avg_winpct$avg_win_pct, na.rm = TRUE)
 #| label: lst-distance-from-means-code
 #| lst-cap: "Code Chunk Finding the Mean of Avg PROE and Avg Win pct"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 7B: Find the furthest distance from the mean average PROE
 # and mean average win percentages
@@ -369,7 +377,7 @@ win_pct_distance <- max(
 #| label: lst-winpct-proe-cartesian-code
 #| lst-cap: "Code Chunk for Creating the Average PROE by Average Win Percentage Graph"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 7C: Create the graph
 avg_win_pct_by_proe_plot <- avg_proe_avg_winpct |>
@@ -430,7 +438,7 @@ We examine rushing attempts, rushing yards, and yards per carry to distinguish r
 #| label: lst-import-rushing-data-code
 #| lst-cap: "Code Chunk for Importing Rushing Data"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 9: Import rushing data
 rushing_2025 <- read_html(
@@ -509,7 +517,7 @@ rushing_2016 <- rushing_2016[[1]]
 #| label: lst-combine-rushing-data-code
 #| lst-cap: "Code Chunk for Combining the Rushing DataFrames Into One"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 10: combine the rushing data
 all_rushing <- bind_rows(
@@ -529,7 +537,7 @@ all_rushing <- bind_rows(
 #| label: lst-clean-rushing-data-code
 #| lst-cap: "Code Chunk for Cleaning the Rushing Data"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 11: clean and summarize the rushing data
 clean_rushing <- all_rushing |>
@@ -560,7 +568,7 @@ clean_rushing <- all_rushing |>
 #| label: lst-join-rushing-proe-winpct-code
 #| lst-cap: "Code Chunk for Joining Rushing Data with PROE and Win Percentage"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 12: add PROE and win percentage to the rushing table
 rushing_proe_winpct <- clean_rushing |>
@@ -586,7 +594,7 @@ rushing_proe_winpct <- clean_rushing |>
 #| label: lst-top5-bottom5-code
 #| lst-cap: "Code Chunk for Selecting the Top and Bottom Five PROE Teams"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 13: select the top and bottom five teams by PROE
 top_5_proe_rushing <- rushing_proe_winpct |>
@@ -613,7 +621,7 @@ bottom_5_proe_rushing <- rushing_proe_winpct |>
 #| label: lst-combine-top5-bottom5-code
 #| lst-cap: "Code Chunk for Combining the Top and Bottom 5 DataFrames"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 14: combine the groups and select the table columns
 proe_rushing_table <- bind_rows(
@@ -640,7 +648,7 @@ proe_rushing_table <- bind_rows(
 #| label: lst-PROE-by-rushing-code
 #| lst-cap: "Code Chunk for Creating the PROE by Rushing Table"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick 
 
 # Step 15: create a formatted table and save it in a variable
 formatted_proe_rushing_tbl <- proe_rushing_table |>
@@ -672,8 +680,600 @@ formatted_proe_rushing_tbl <- proe_rushing_table |>
 ```{r}
 #| label: tbl-avg-proe-by-avg-rushing
 #| tbl-cap: "Average Rushing Statistics for the Five Highest- and Lowest-PROE Teams, 2016–2025"
+# author: Andrew
+# reviewer: Nick
 
 formatted_proe_rushing_tbl
+
+```
+
+@tbl-avg-proe-by-avg-rushing shows that the five lowest-PROE teams generally combined greater rushing volume with greater rushing efficiency. This group averaged approximately 461.6 rushing attempts and 2,084.0 rushing yards per season, compared with 416.0 attempts and 1,747.4 yards for the highest-PROE group. The lowest-PROE teams averaged about 45.6 additional attempts and 336.6 additional rushing yards per season. The difference was not entirely a matter of running more frequently. The lowest-PROE group also had a higher average seasonal yards per carry: approximately 4.47 compared with 4.20. This suggests that, among these selected teams, passing less than expected was associated with both more rushing opportunities and greater average gains per attempt. This is something particularly unexpected due to the fact that the run game is generally easier to stop than the passing game. It would be expected that a team who rushes the ball more frequently would average fewer yards per carry, however this table shows the exact opposite. This finding prompts further analysis of how this is happening, with potential factors being quality of offensive line, quality of runningback, or maybe even quality of scheming run designs.
+
+Individual teams reveal important differences within the groups. Baltimore had the most rushing attempts, rushing yards, and highest yards per carry of the ten teams, alongside a 62.52% average win percentage. Its results show that a lower-PROE approach can coexist with both productive rushing and success as a team. In contrast, the Jets had a similarly negative PROE but averaged only 4.15 yards per carry and had the lowest win percentage in the table. These differences suggest that choosing to run more than expected does not guarantee either rushing efficiency or winning, but prompts further questioning about the reasons teams are exploiting a run game that isn't producing results: some of which potentially being bad quarterback play, lack of talent at the receiver position, or maybe even coaching issues.
+
+The highest-PROE group also contained exceptions to a simple tradeoff between passing and rushing. Green Bay averaged 4.54 yards per carry, exceeding four of the five lowest-PROE teams. This shows that passing more than expected can coexist with an efficient running game and opens up a plethora of questions. One possible explanation is that an effective passing attack leads to the defense being forced to call plays that target the pass, allowing for more favorable rushing opportunities. However, the table does not measure defensive positioning or establish any sort of relationship.
+
+Overall, the highest-PROE group had the higher average win percentage of approximately 55.65% compared with 46.34%. Greater rushing production did not correspond to greater overall success when comparing these two groups. This does not establish that a more pass-heavy offense is guaranteed to win more games by any means: quarterback performance, defense, coaching, and other unmeasured factors are all potential contributors to this trend.
+
+These findings apply to teams selected at the extremes of PROE and should not be treated as an estimate of the relationship across the entire league. The rushing statistics also include quarterback rushing, so they describe team rushing performance rather than running-back ability alone.
+
+# Pass Rate Over Expectation Compared to Points per Game Over the 2016-2025 Seasons
+
+```{r}
+#| label: load-packages
+# Step 1: Load packages ----
+library(tidyverse) # Wrangling and plotting
+library(rvest) # Scraping ESPN
+library(ggimage) # Team logos on the plot
+library(knitr) # Making tables
+library(kableExtra) # Styling tables
+```
+
+
+```{r}
+#| label: wrangle-pbp
+#| eval: false
+# Step 2: Calculate PROE from the play-by-play data ----
+
+## Step 2A: Function to read one season of play-by-play data ----
+# The files are in a subfolder, so the path needs
+#   "necessary_files/" in front
+# Improve: I had 10 read_csv() lines that were almost the same, so I made
+#   a function instead
+readSeason <- function(year) {
+  read_csv(
+    file = str_c("necessary_files/play_by_play_", year, ".csv") # File name
+  ) |>
+    select(season, season_type, posteam, pass_oe) # Columns I need
+}
+
+## Step 2B: Read all 10 seasons and stack them into one table ----
+allPbp <- bind_rows(
+  readSeason(year = 2016), 
+  readSeason(year = 2017),
+  readSeason(year = 2018), 
+  readSeason(year = 2019),
+  readSeason(year = 2020), 
+  readSeason(year = 2021),
+  readSeason(year = 2022), 
+  readSeason(year = 2023),
+  readSeason(year = 2024), 
+  readSeason(year = 2025)
+)
+
+## Step 2C: Find PROE for every team in every season ----
+proeAll <- allPbp |>
+  filter(season_type == "REG") |> # Keep regular season games only
+  drop_na(posteam, pass_oe) |> # Remove plays with missing values
+  group_by(season, posteam) |> # One group per team per season
+  summarize(
+    proe = mean(pass_oe), # Pass rate over expected
+    .groups = "drop"
+  ) |>
+  rename(team = posteam) # Rename posteam to team
+
+## Step 2D: Save the PROE data as a new csv ----
+write_csv(x = proeAll, file = "proe_2016_2025.csv")
+```
+
+```{r}
+#| label: scrape-espn
+#| eval: false
+# Step 3: Scrape standings from ESPN ----
+# This only needs to run once, so it's skipped when rendering
+# Improve: Pro Football Reference blocked my scraper, so I switched to ESPN
+
+## Step 3A: Function to scrape one season's standings ----
+scrapeStandings <- function(year) {
+  espnTables <- read_html(
+    x = str_c(
+      "https://www.espn.com/nfl/standings/_/season/", year, "/group/league"
+    )
+  ) |>
+    html_elements(css = "table") |> # Find the tables on the page
+    html_table() # Turn them into data frames
+
+  # Table 1 has the team names and table 2 has the stats
+  bind_cols(espnTables[[1]], espnTables[[2]]) |>
+    mutate(season = year) # Add a column for the season
+}
+
+## Step 3B: Scrape all 10 seasons and stack them into one table ----
+standingsRaw <- bind_rows(
+  scrapeStandings(year = 2016), 
+  scrapeStandings(year = 2017),
+  scrapeStandings(year = 2018), 
+  scrapeStandings(year = 2019),
+  scrapeStandings(year = 2020), 
+  scrapeStandings(year = 2021),
+  scrapeStandings(year = 2022), 
+  scrapeStandings(year = 2023),
+  scrapeStandings(year = 2024), 
+  scrapeStandings(year = 2025)
+)
+
+## Step 3C: Save the standings as a new csv ----
+write_csv(x = standingsRaw, file = "espn_standings_raw.csv")
+```
+
+```{r}
+#| label: load-data
+#| output: false
+# Step 4: Load the saved data ----
+# Improve: rendering failed until I ran the scraping chunk once to make
+#   espn_standings_raw.csv
+proeAll <- read_csv(file = "proe_2016_2025.csv")
+
+standingsRaw <- read_csv(
+  file = "espn_standings_raw.csv"
+)
+
+# Check: should be 320 rows (32 teams x 10 seasons)
+str(object = proeAll)
+```
+
+```{r}
+#| label: tidy-standings
+#| output: false
+# Step 5: Clean the standings ----
+standings <- standingsRaw |>
+  rename(teamRaw = 1, ties = T) |> # Rename the team name and ties columns
+  mutate(
+    # Give each team the same abbreviation as the play-by-play data,
+    #   using its nickname since the names have extra text on them
+    team = case_when(
+      str_detect(string = teamRaw, pattern = "Cardinals") ~ "ARI",
+      str_detect(string = teamRaw, pattern = "Falcons") ~ "ATL",
+      str_detect(string = teamRaw, pattern = "Ravens") ~ "BAL",
+      str_detect(string = teamRaw, pattern = "Bills") ~ "BUF",
+      str_detect(string = teamRaw, pattern = "Panthers") ~ "CAR",
+      str_detect(string = teamRaw, pattern = "Bears") ~ "CHI",
+      str_detect(string = teamRaw, pattern = "Bengals") ~ "CIN",
+      str_detect(string = teamRaw, pattern = "Browns") ~ "CLE",
+      str_detect(string = teamRaw, pattern = "Cowboys") ~ "DAL",
+      str_detect(string = teamRaw, pattern = "Broncos") ~ "DEN",
+      str_detect(string = teamRaw, pattern = "Lions") ~ "DET",
+      str_detect(string = teamRaw, pattern = "Packers") ~ "GB",
+      str_detect(string = teamRaw, pattern = "Texans") ~ "HOU",
+      str_detect(string = teamRaw, pattern = "Colts") ~ "IND",
+      str_detect(string = teamRaw, pattern = "Jaguars") ~ "JAX",
+      str_detect(string = teamRaw, pattern = "Chiefs") ~ "KC",
+      str_detect(string = teamRaw, pattern = "Rams") ~ "LA",
+      str_detect(string = teamRaw, pattern = "Chargers") ~ "LAC", # Was SD
+      str_detect(string = teamRaw, pattern = "Raiders") ~ "LV", # Was OAK
+      str_detect(string = teamRaw, pattern = "Dolphins") ~ "MIA",
+      str_detect(string = teamRaw, pattern = "Vikings") ~ "MIN",
+      str_detect(string = teamRaw, pattern = "Patriots") ~ "NE",
+      str_detect(string = teamRaw, pattern = "Saints") ~ "NO",
+      str_detect(string = teamRaw, pattern = "Giants") ~ "NYG",
+      str_detect(string = teamRaw, pattern = "Jets") ~ "NYJ",
+      str_detect(string = teamRaw, pattern = "Eagles") ~ "PHI",
+      str_detect(string = teamRaw, pattern = "Steelers") ~ "PIT",
+      str_detect(string = teamRaw, pattern = "Seahawks") ~ "SEA",
+      str_detect(string = teamRaw, pattern = "49ers") ~ "SF",
+      str_detect(string = teamRaw, pattern = "Buccaneers") ~ "TB",
+      str_detect(string = teamRaw, pattern = "Titans") ~ "TEN",
+      str_detect(string = teamRaw, pattern = "Washington") ~ "WAS"
+    ),
+    games = W + L + ties, # Games played
+    ppg = PF / games # Points per game
+  ) |>
+  select(season, team, teamRaw, ppg) # Keep only the columns I need
+
+# Check: every season should have 32 teams
+count(x = standings, season)
+
+# Check: should be 0 rows, meaning every team got an abbreviation
+standings |>
+  filter(is.na(team)) |>
+  distinct(teamRaw)
+```
+
+```{r}
+#| label: join-data
+#| output: false
+# Step 6: Join the PROE data and the standings ----
+teamSeason <- left_join(
+  x = proeAll,
+  y = standings,
+  by = c("team", "season") # Match rows by team and season
+)
+
+# Check: should be 320 rows and 0 missing points per game
+teamSeason |>
+  summarize(
+    rows = n(),
+    missingPpg = sum(is.na(ppg))
+  )
+```
+
+## Data Visualization
+
+@fig-proe-ppg shows a clear trend: teams that pass more than expected tend to score more points. Most teams sit close to the league averages, but the teams in the upper-right corner pass more than expected and score more than average. Kansas City is the clearest example. The Chiefs passed about eight percentage points more than expected over the 10 seasons, the most of any team, and averaged about 26.6 points per game, among the highest in the league. At the other end, teams like the Jets, Giants and Browns sit in the bottom-left corner, running more than expected and struggling to score. The upward trend line shows that, on average, the more a team leans toward passing, the more points it scores.
+
+```{r}
+#| label: fig-proe-ppg
+#| fig-cap: "Average PROE and points per game for every NFL team, 2016-2025"
+# Step 7: Scatter plot of PROE vs. points per game ----
+
+## Step 7A: Average each team over all 10 seasons ----
+teamAverages <- teamSeason |>
+  group_by(team) |> # One group per team
+  summarize(
+    seasons = n(), # Should be 10 for every team
+    avgProe = mean(proe), # Average PROE
+    avgPpg = mean(ppg) # Average points per game
+  ) |>
+  mutate(
+    # ESPN's logo links use lowercase abbreviations, and the Rams and
+    #   Washington use different ones
+    espnAbbr = case_when(
+      team == "LA" ~ "lar",
+      team == "WAS" ~ "wsh",
+      .default = str_to_lower(string = team)
+    ),
+    # Build the link to each team's logo
+    teamLogo = str_c(
+      "https://a.espncdn.com/i/teamlogos/nfl/500/", espnAbbr, ".png"
+    )
+  )
+
+## Step 7B: League averages for the dashed lines ----
+leagueAverages <- teamAverages |>
+  summarize(
+    leagueProe = mean(avgProe),
+    leaguePpg = mean(avgPpg)
+  )
+
+## Step 7C: Make the scatter plot ----
+teamAverages |>
+  ggplot(
+    mapping = aes(
+      x = avgProe,
+      y = avgPpg
+    )
+  ) +
+  geom_smooth( # Trend line
+    method = "lm", # Straight line
+    formula = y ~ x,
+    se = FALSE, # No shaded band around the line
+    color = "gray60"
+  ) +
+  geom_image(mapping = aes(image = teamLogo), size = 0.07) + # Team logos
+  geom_vline( # Dashed line at the league average PROE
+    data = leagueAverages,
+    mapping = aes(xintercept = leagueProe),
+    linetype = "dashed"
+  ) +
+  geom_hline( # Dashed line at the league average points per game
+    data = leagueAverages,
+    mapping = aes(yintercept = leaguePpg),
+    linetype = "dashed"
+  ) +
+  labs(
+    title = "Do NFL Teams That Pass More Than Expected Score More?",
+    subtitle = "Team averages, 2016-2025 (dashed lines = league averages)",
+    x = "Pass Rate Over Expected (PROE, %)",
+    y = "Points per Game",
+    caption = "Sources: nflverse play-by-play data, ESPN standings"
+  ) +
+  theme_bw()
+```
+
+Long Description: A scatter plot compares NFL teams’ average pass rate over expected with points scored per game from 2016–2025. Each team is represented by its logo. The horizontal axis shows Pass Rate Over Expected (PROE, %) and ranges from about −6 to 9; the vertical axis shows Points per Game and ranges from 17.5 to 27. The logos are spread across a white chart with light-gray gridlines. Black dashed lines mark the league averages, at approximately 0% PROE and 22.8 points per game. A thick gray trend line slopes upward from left to right. The Chiefs logo appears at the upper right, while the Jets logo is near the lower left.
+
+{{< pagebreak >}}
+
+## Table
+
+```{r}
+#| label: tbl-proe-tiers
+#| tbl-cap: "Points per game by PROE tier, NFL regular seasons 2016-2025"
+# Step 8: Put each team-season into a PROE tier ----
+tierTable <- teamSeason |>
+  group_by(season) |> # Make the tiers separately for each season
+  mutate(
+    topCutoff = quantile(proe, probs = 0.75), # Top 8 teams are above this
+    bottomCutoff = quantile(proe, probs = 0.25), # Bottom 8 are below this
+    tier = case_when(
+      proe > topCutoff ~ "Top 8 (Pass-Heavy)",
+      proe < bottomCutoff ~ "Bottom 8 (Run-Heavy)",
+      .default = "Middle 16"
+    )
+  ) |>
+  group_by(tier) |> # One group per tier
+  summarize(
+    avgProe = mean(proe), # Average PROE in each tier
+    avgPpg = mean(ppg) # Average points per game in each tier
+  )
+
+# Step 9: Make and style the table ----
+tierTable |>
+  kable(
+    col.names = c("PROE Tier", "Avg. PROE (%)", "Points per Game"),
+    digits = c(0, 1, 1), # Decimal places for each column
+    align = c("l", "c", "c")
+  ) |>
+  kable_classic(lightable_options = "striped", font_size = 16)
+```
+
+@tbl-proe-tiers backs up what the chart shows. To build the tiers, I ranked teams by PROE within each season and split them into the eight most pass-heavy teams, the middle 16 and the eight most run-heavy teams. Across all 10 seasons, the pass-heavy tier averaged about 25.5 points per game, compared with 22.2 for the middle 16 and 21.3 for the run-heavy tier. Points per game go down from one tier to the next, and the gap between the top and bottom tiers is more than four points a game. Still, these are averages, and passing more doesn't guarantee points for every team. The best offenses likely pass more because they have quarterbacks who can make it work, so who is throwing the ball matters as much as how often.
+
+# Pass Rate Over Expectation Compared to Quarterback Salary Over the 2016-2025 Seasons
+
+The quarterback is usually the most expensive player on each NFL team's roster. 
+I expect that since this is the case, the team could build their offense around this 
+player. With this, we can expect the teams to pass more then they are expected, 
+when they spend more money on their QBs. In order to test this, we took salary cap
+data from Over the Cap, and data from nflverse player stats, and combined it with
+our PROE statistics from 2016-2025. I made sure to only account for QBs who played 
+for more than half of the season, since there were times where the starter got injured. 
+I did this because I wanted the team PROE for the season to be a representation of 
+the QB. I looked at the highest paid QB per season, and then graphed every highest
+paid QB for each team for all 10 years. Since the salary cap almost doubled within 
+those years, I looked at the percent of the total cap the QB took up. 
+
+```{r}
+#| label: lst-qb-proe-data-code
+# author: Nick
+# reviewer:
+
+# Step 1. Load all needed packages
+library(tidyverse)
+
+# Step 2. Read the PROE file we already made
+proeAll <- read_csv("necessary_files/proe_2016_2025.csv") |>
+  mutate(team = case_when(        #old team abbreviation -> new
+    team == "OAK" ~ "LV",
+    team == "SD" ~ "LAC",
+    team == "STL" ~ "LA",
+    TRUE ~ team
+  ))
+
+```
+
+```{r}
+#| label: lst-qb-salary-code
+# author: Nick
+# reviewer:
+
+# Step 3. Read and stack all of the salaries
+qb2016 <- read_csv("necessary_files/qb_salaries_2016.csv")
+qb2017 <- read_csv("necessary_files/qb_salaries_2017.csv")
+qb2018 <- read_csv("necessary_files/qb_salaries_2018.csv")
+qb2019 <- read_csv("necessary_files/qb_salaries_2019.csv")
+qb2020 <- read_csv("necessary_files/qb_salaries_2020.csv")
+qb2021 <- read_csv("necessary_files/qb_salaries_2021.csv")
+qb2022 <- read_csv("necessary_files/qb_salaries_2022.csv")
+qb2023 <- read_csv("necessary_files/qb_salaries_2023.csv")
+qb2024 <- read_csv("necessary_files/qb_salaries_2024.csv")
+qb2025 <- read_csv("necessary_files/qb_salaries_2025.csv")
+
+# Step 4. Turns "$10,000,000" into 10000000
+qbSalary <- bind_rows(qb2016, qb2017, qb2018, qb2019, qb2020,
+                      qb2021, qb2022, qb2023, qb2024, qb2025) |>
+  mutate(capNumber = parse_number(capNumber))
+
+# Step 5. Make names match that are different in the files
+qbSalary <- qbSalary |>
+  mutate(player = case_when(
+    player == "Matt Stafford" ~ "Matthew Stafford",
+    player == "A.J. McCarron" ~ "AJ McCarron",
+    player == "E.J. Manuel" ~ "EJ Manuel",
+    player == "Phillip Walker" ~ "PJ Walker",
+    TRUE ~ player
+  ))
+
+```
+
+```{r}
+#| label: lst-qb-stats-code
+# author: Nick
+# reviewer:
+
+# Step 6. Take into account what qbs actually played
+stats2016 <- read_csv("necessary_files/stats_player_reg_2016.csv") |> select(player_display_name, position, season, games, attempts)
+stats2017 <- read_csv("necessary_files/stats_player_reg_2017.csv") |> select(player_display_name, position, season, games, attempts)
+stats2018 <- read_csv("necessary_files/stats_player_reg_2018.csv") |> select(player_display_name, position, season, games, attempts)
+stats2019 <- read_csv("necessary_files/stats_player_reg_2019.csv") |> select(player_display_name, position, season, games, attempts)
+stats2020 <- read_csv("necessary_files/stats_player_reg_2020.csv") |> select(player_display_name, position, season, games, attempts)
+stats2021 <- read_csv("necessary_files/stats_player_reg_2021.csv") |> select(player_display_name, position, season, games, attempts)
+stats2022 <- read_csv("necessary_files/stats_player_reg_2022.csv") |> select(player_display_name, position, season, games, attempts)
+stats2023 <- read_csv("necessary_files/stats_player_reg_2023.csv") |> select(player_display_name, position, season, games, attempts)
+stats2024 <- read_csv("necessary_files/stats_player_reg_2024.csv") |> select(player_display_name, position, season, games, attempts)
+stats2025 <- read_csv("necessary_files/stats_player_reg_2025.csv") |> select(player_display_name, position, season, games, attempts)
+
+seasonStats <- bind_rows(stats2016, stats2017, stats2018, stats2019, stats2020,
+                         stats2021, stats2022, stats2023, stats2024, stats2025)
+
+# Step 7. Qbs that were in at least one game and threw one pass
+qbsPlayed <- seasonStats |>
+  filter(position == "QB",
+         games >= 1,
+         attempts > 0) |>
+  select(player_display_name, season, games)
+
+# Step 8. Find any names that are different in files (add to step 5)
+unmatched <- anti_join(qbSalary, qbsPlayed,
+                       by = c("player" = "player_display_name", "season"))
+
+qbPlayed <- qbSalary |>
+  inner_join(qbsPlayed, by = c("player" = "player_display_name", "season"))
+
+# Keep only QBs who played at least half the season (9+ games)
+qbPlayed <- qbPlayed |>
+  filter(games >= 9)
+
+```
+
+```{r}
+#| label: lst-qb-combine-code
+# author: Nick
+# reviewer:
+
+# Step 9. Combine everything
+qbTeam <- qbPlayed |>
+  group_by(season, team) |>
+  summarize(qbCap = max(capNumber),   # highest-paid QB who played 9+ games
+            qbsUsed = n(),            # number of QBs the team played
+            .groups = "drop")
+
+#Matches all team names to the abbreviations
+teamLookup <- tibble(
+  team = c("Cardinals", "Falcons", "Ravens", "Bills", "Panthers", "Bears",
+           "Bengals", "Browns", "Cowboys", "Broncos", "Lions", "Packers",
+           "Texans", "Colts", "Jaguars", "Chiefs", "Rams", "Chargers",
+           "Raiders", "Dolphins", "Vikings", "Patriots", "Saints", "Giants",
+           "Jets", "Eagles", "Steelers", "Seahawks", "49ers", "Buccaneers",
+           "Titans", "Commanders", "Redskins", "Football Team"),
+  teamAbbr = c("ARI", "ATL", "BAL", "BUF", "CAR", "CHI",
+               "CIN", "CLE", "DAL", "DEN", "DET", "GB",
+               "HOU", "IND", "JAX", "KC", "LA", "LAC",
+               "LV", "MIA", "MIN", "NE", "NO", "NYG",
+               "NYJ", "PHI", "PIT", "SEA", "SF", "TB",
+               "TEN", "WAS", "WAS", "WAS")
+)
+
+qbTeam <- qbTeam |>
+  left_join(teamLookup, by = "team")
+
+# Step 10. Turn the highest-paid QB's salary into a percent of the salary cap
+salaryCap <- read_csv("necessary_files/salary_cap.csv")
+
+qbTeam <- qbTeam |>
+  left_join(salaryCap, by = "season") |>
+  mutate(qbCapPct = qbCap / cap * 100)
+
+# Step 11. Join to the PROE
+qbProe <- qbTeam |>
+  left_join(proeAll, by = c("teamAbbr" = "team", "season"))
+
+```
+
+```{r}
+#| label: lst-qb-proe-plot-code
+# author: Nick
+# reviewer:
+
+# Step 12. Make the table and graph
+## Graph the QB spending by PROE
+qbProePlot <- ggplot(qbProe, aes(x = qbCapPct, y = proe)) +
+  geom_point(aes(color = factor(season))) +    # factor() = one color per season
+  geom_smooth(method = "lm", formula = y ~ x, color = "black") +
+  scale_color_viridis_d() +                     # distinct, colorblind-friendly colors
+  labs(x = "Highest-paid QB who played (% of salary cap)",
+       y = "Pass rate over expected (PROE)",
+       color = "Season") +
+  theme_bw()
+
+```
+
+## Data Visualization
+
+@fig-qb-proe-graph shows a slightly positive relationship between the percent of the 
+salary cap a team's highest-paid QB took up and that team's PROE. The line goes from 
+about -1 PROE for the teams where the QB had almost 0% of the cap, to about 2.5 PROE 
+for the teams whose QBs had almost 20% of the cap. But the points are spread all over
+the place, and there isn't a strong positive relationship. There are QBs who have below
+5% of the salary cap, who have above a 10 PROE, and with that, there are many QBs 
+who have more than 10% of the salary cap, and are in the negatives when it comes
+to PROE. This goes to show that teams usually spend the most money per single player 
+(QB) for things other than just passing. There are things like leadership and experience 
+that also go into account. Some strong teams don't need the QB as much if they have 
+a run heavy team, but this doesn't mean the QB is bad by any means. There is a slight 
+linkage between a QB passing more than expected based on money, but there's no clear 
+evidence this is why general managers pay them as they do. 
+
+
+```{r}
+#| label: fig-qb-proe-graph
+#| fig-cap: "Highest-Paid Quarterback's Share of the Salary Cap and Team PROE, 2016–2025. 
+#| Each point is one NFL team in one regular season, colored by season. The black line 
+#| shows a linear regression, and the shaded band represents its 95% confidence interval. 
+#| Sources: Over The Cap, nflverse, and NFL.com."
+#| fig-pos: H
+#| fig-align: center
+#| fig-alt: "Scatter-plot showing every highest paid QB per team (who played most of the season) 
+#| from the seasons 2016-2025.The QBs are placed based on the percent of the salary cap,
+#| and the team's PROE. Colored by season, slight upward slope shown with black trend line."
+#| aria-describedby: qb-graph-description
+# author: Nick
+# reviewer: __
+
+qbProePlot
+
+```
+
+::: {#qb-graph-description}
+Long Description: The scatter plot shows about 320 dots (some teams didn't have a season 
+where a QB played half the games), one for each of the highest paid QBs per team, for 
+10 seasons (2016-2025). The x-axis shows the percent of the salary cap that the QB took 
+up, and it ranges from 0% to 20%. The y-axis shows the PROE, and ranges from around -13 
+to 12. Each dot is colored on a scale that goes from purple (2016) to yellow
+(2025). There is a big grouping of the dots around the 0-5% range,and then again at the 
+10-15% range. A black trend line is shown, and it shows a very slight positive increase, 
+with a grey 95% confidence interval around it. There are points all around this line, and 
+it is on a white background, with gray grid lines, and the key on the right. 
+:::
+
+## Table
+
+```{r}
+#| label: tbl-top-qbs
+#| tbl-cap: "Highest-paid quarterback each season (minimum 9 games) and his team's PROE, 2016-2025"
+# author: Nick
+# reviewer: __
+
+# Table: Shows the highest-paid QB each year (9+ games), with team PROE
+topQbs <- qbPlayed |>
+  left_join(salaryCap, by = "season") |>
+  mutate(capPct = capNumber / cap * 100) |>       # % of that year's cap
+  left_join(teamLookup, by = "team") |>
+  left_join(proeAll, by = c("teamAbbr" = "team", "season")) |>
+  group_by(season) |>
+  filter(capPct == max(capPct)) |>
+  ungroup() |>
+  select(season, player, team, capNumber, capPct, games, proe) |>
+  arrange(season)
+
+topQbs |>
+  mutate(capNumber = format(capNumber, big.mark = ",")) |>
+  kable(
+    col.names = c("Season", "QB", "Team", "Cap",
+                  "% of Cap", "Games", "Team PROE"),
+    digits = c(0, 0, 0, 0, 1, 0, 2),
+    booktabs = TRUE,
+    linesep = ""
+  )
+
+```
+
+@tbl-top-qbs shows the highest paid QBs for the season (who played at least 9 games), 
+for all 10 seasons that were looked at. Only 5 of the teams had a PROE where they passed 
+more than expected, 2023 Patrick Mahomes had the highest with an 8.38, and Ryan Tannehill 
+had the lowest with about a -9.9 in 2022. Russell Wilson is the only name to appear on 
+their twice, having a 8.5 point difference in back-to-back seasons. The total salary cap 
+almost doubled, going from 155 mil in 2016 to 279 mil in 2025. All of the shares of the cap 
+stayed similar, only ranging from 14-20%. This goes to show that the most expensives QBs, 
+don't always show a pass heavy offense. 
+
+There are some limitations to this analysis. A lot of the good QBs can be rookies, 
+who are often on very cheap rookie contracts, which makes the salary not a reliable 
+sign of how the QB is. This only shows the relationship between cost and passing more,
+not causation. The head coach and the offensive coordinator also have a giant influence 
+on the plays being called, meaning it's not always up to the QB on if the team runs or 
+passes. 
+
+```{r}
+#| label: lst-qb-write-csv-code
+#| lst-cap: "Code Chunk for Saving the QB Data as CSV Files"
+#| eval: false
+# author: Nick
+# reviewer: __
+
+# Save all into a single csv file
+write_csv(qbProe, "qb_proe_2016_2025.csv")
+write_csv(topQbs, "top_qbs.csv")
 
 ```
 
@@ -705,4 +1305,22 @@ Alt Text: Scatter plot of NFL teams’ average PROE and win percentage from 2016
 
 Long description: A scatter plot titled “Average PROE and Win Percentage, 2016–2025” shows NFL teams’ average pass rate over expectation and average win percentage across the regular seasons. Each team is represented by its logo. The horizontal axis measures average PROE in percentage points, and the vertical axis measures average win percentage. A blue regression line slopes upward from left to right, surrounded by a broad gray shaded confidence band. Black dashed lines mark the mean PROE and mean win percentage, intersecting near zero PROE and 50% wins. The team logos are spread across the chart, with the Chiefs highest and farthest right and the Jets lowest. The background is light gray with white gridlines.
 
+## Pass Rate Over Expectation Compared to Points per Game Over the 2016-2025 Seasons GenAI-Use
+
+Colin used the ASU Image Accessibility AI Tool on 12/11/26, which uses the GPT-4o model by OpenAI. Colin uploaded a PNG version of the PROE vs. points per game graph.
+
+Colin received the following verbatim results:
+
+Alt Text: Scatter plot of NFL team logos showing a general upward relationship between pass rate over expected and points per game, with dashed league-average lines.
+
+Long description: A scatter plot compares NFL teams' average pass rate over expected with points scored per game from 2016–2025. Each team is represented by its logo. The horizontal axis shows Pass Rate Over Expected (PROE, %) and ranges from about −6 to 9; the vertical axis shows Points per Game and ranges from 17.5 to 27. The logos are spread across a white chart with light-gray gridlines. Black dashed lines mark the league averages, at approximately 0% PROE and 22.8 points per game. A thick gray trend line slopes upward from left to right. The Chiefs logo appears at the upper right, while the Jets logo is near the lower left. The chart sits on a white page.
+
 # Code Appendix
+
+```{r}
+#| label: code-appendix
+#| ref.label: !expr knitr::all_labels()
+#| echo: true
+#| eval: false
+```
+
