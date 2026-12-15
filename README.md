@@ -8,9 +8,10 @@ Coaches have to decide on every play whether to run or pass. Pass Rate Over Expe
 
 Our main question is: How does a team's PROE relate to its success on the field and how it builds its roster?
 
-### Interesting Insight (Optional)
+## Interesting Insight: Teams That Pass More Than Expected Score More
+![Scatter plot of NFL team logos showing an upward relationship between average pass rate over expected and points per game, 2016-2025](proe_vs_ppg.png)
 
-This is optional but highly recommended. You'll include one interesting insight from your project as part of the README. This insight is most effective when you include a visual. Keep in mind that this visual must be included as an image file (e.g., JPG, PNG, etc.). You can export plots created with `{ggplot2}` by using the function `ggsave`.
+From 2016–2025, NFL teams that passed more than expected tended to score more points. Kansas City passed about eight percentage points more than expected, the most of any team, and averaged about 26.6 points per game. When we split teams into tiers each season, the most pass-heavy teams averaged about 25.5 points per game, compared with 21.3 for the most run-heavy teams. Baltimore is the biggest exception: it ran more than expected but still scored about 26 points per game, showing that a strong run game can also produce a top offense.
 
 ## Data Sources and Acknowledgements
 Play-by-play data and player stats: https://github.com/nflverse/nflverse-data. We used pass_oe from the play-by-play files to calculate PROE, and the player stats files to check which quarterbacks played.
