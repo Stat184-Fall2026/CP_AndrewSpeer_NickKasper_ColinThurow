@@ -987,6 +987,11 @@ those years, I looked at the percent of the total cap the QB took up.
 
 ```{r}
 #| label: lst-qb-proe-data-code
+<<<<<<< Updated upstream
+=======
+# author: Nick
+# reviewer: Colin
+>>>>>>> Stashed changes
 
 # Step 1. Load all needed packages
 library(tidyverse)
@@ -1004,6 +1009,11 @@ proeAll <- read_csv("necessary_files/proe_2016_2025.csv") |>
 
 ```{r}
 #| label: lst-qb-salary-code
+<<<<<<< Updated upstream
+=======
+# author: Nick
+# reviewer: Colin
+>>>>>>> Stashed changes
 
 # Step 3. Read and stack all of the salaries
 qb2016 <- read_csv("necessary_files/qb_salaries_2016.csv")
@@ -1036,6 +1046,11 @@ qbSalary <- qbSalary |>
 
 ```{r}
 #| label: lst-qb-stats-code
+<<<<<<< Updated upstream
+=======
+# author: Nick
+# reviewer: Colin
+>>>>>>> Stashed changes
 
 # Step 6. Take into account what qbs actually played
 stats2016 <- read_csv("necessary_files/stats_player_reg_2016.csv") |> select(player_display_name, position, season, games, attempts)
@@ -1074,6 +1089,11 @@ qbPlayed <- qbPlayed |>
 
 ```{r}
 #| label: lst-qb-combine-code
+<<<<<<< Updated upstream
+=======
+# author: Nick
+# reviewer: Colin
+>>>>>>> Stashed changes
 
 # Step 9. Combine everything
 qbTeam <- qbPlayed |>
@@ -1116,6 +1136,11 @@ qbProe <- qbTeam |>
 
 ```{r}
 #| label: lst-qb-proe-plot-code
+<<<<<<< Updated upstream
+=======
+# author: Nick
+# reviewer: Colin
+>>>>>>> Stashed changes
 
 # Step 12. Make the table and graph
 ## Graph the QB spending by PROE
@@ -1160,7 +1185,7 @@ evidence this is why general managers pay them as they do.
 #| and the team's PROE. Colored by season, slight upward slope shown with black trend line."
 #| aria-describedby: qb-graph-description
 # author: Nick
-# reviewer: __
+# reviewer: Colin
 
 qbProePlot
 
@@ -1184,7 +1209,7 @@ it is on a white background, with gray grid lines, and the key on the right.
 #| label: tbl-top-qbs
 #| tbl-cap: "Highest-paid quarterback each season (minimum 9 games) and his team's PROE, 2016-2025"
 # author: Nick
-# reviewer: __
+# reviewer: Colin
 
 # Table: Shows the highest-paid QB each year (9+ games), with team PROE
 topQbs <- qbPlayed |>
@@ -1231,7 +1256,7 @@ passes.
 #| lst-cap: "Code Chunk for Saving the QB Data as CSV Files"
 #| eval: false
 # author: Nick
-# reviewer: __
+# reviewer: Colin
 
 # Save all into a single csv file
 write_csv(qbProe, "qb_proe_2016_2025.csv")
