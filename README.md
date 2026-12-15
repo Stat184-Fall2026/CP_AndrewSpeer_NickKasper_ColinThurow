@@ -14,8 +14,11 @@ This is optional but highly recommended. You'll include one interesting insight 
 
 ## Data Sources and Acknowledgements
 Play-by-play data and player stats: https://github.com/nflverse/nflverse-data. We used pass_oe from the play-by-play files to calculate PROE, and the player stats files to check which quarterbacks played.
+
 Points per game: https://www.espn.com/nfl/standings
+
 Win percentage and rushing statistics: https://www.nfl.com/standings/ and team stats
+
 Quarterback salaries and salary cap: https://overthecap.com
 
 ## Current Plan
@@ -29,5 +32,7 @@ Use this section to explain the structure of your repo. This should help visitor
 
 ## Authors
 Andrew Speer- andrewjspeer@gmail.com
+
 Nick Kasper- Nak5689@psu.edu
+
 Colin Thurow- thurowcolin8@gmail.com
