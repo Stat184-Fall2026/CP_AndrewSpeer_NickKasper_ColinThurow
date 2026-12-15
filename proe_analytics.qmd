@@ -1,5 +1,5 @@
 ---
-title: "Analysis of Pass Rate Over Expectation"
+title: "Passing Over Expected: How Play-Calling Relates to NFL Team Success"
 subtitle: "STAT 184"
 author:
   - "Nick Kasper"
@@ -26,6 +26,7 @@ execute:
   message: false
   warning: false
 ---
+
 # Introduction
 On every play, NFL coaches decide whether to run or pass, and over the past decade many teams have started passing more often. Pass Rate Over Expected (PROE) measures how often a team passes compared to what an average team would do in the same situation, so it shows a team's play-calling style beyond just how much it throws. In this report, we explore whether teams that pass more than expected see better results. We compare PROE to three measures of team performance and team building from 2016–2025: win percentage, points per game and quarterback salary.
 
@@ -42,13 +43,19 @@ Our data comes from four sources, covering the 2016–2025 NFL regular seasons. 
 # Case Attributes
 Each case in our data is one NFL team in one regular season, giving 320 cases (32 teams across the 2016–2025 seasons). Each case is identified by the team's abbreviation and the season. Our main attribute is Pass Rate Over Expected (PROE), the average of pass_oe across all of a team's plays that season, measured in percentage points. A positive PROE means a team passed more than expected, and a negative PROE means it ran more than expected. To measure team performance, we added points per game from ESPN, win percentage and rushing statistics (attempts, yards and yards per carry) from NFL.com, and quarterback salary from Over The Cap. For some visualizations, we averaged these attributes across all 10 seasons, so each case became one team.
 
-# Pass Rate Over Expectation Compared to Win Percentage Over the 2016-2025 Seasons
+{{< pagebreak >}}
+
+# Average Pass Rate Over Expectation by Average Winning Percentage Over the Last Ten Seasons
+
+Passing and rushing are the two parts that make or break an NFL offense, but teams differ in how often they choose each approach. This analysis examines whether teams that pass more than expected also have higher win percentages. Pass rate over expectation (PROE) measures the difference between a team’s actual passing rate and its expected passing rate, expressed in percentage points. Positive values indicate more passing than expected, while negative values indicate less passing than expected.
+
+We compare each team’s average regular-season PROE and win percentage across the 2016–2025 seasons. We then examine rushing statistics for the five-highest and five-lowest PROE teams to explore how passing tendencies relate to rushing volume and efficiency. Each season receives equal weight when calculating these averages.
 
 ```{r}
 #| label: lst-pbp-data-code
 #| lst-cap: "Code Chunk for Importing Needed Play-By-Play Data and tidyverse library"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick 
 
 # Import the tidyverse
 library(tidyverse)
@@ -71,7 +78,7 @@ pbp2025 <- read_csv("necessary_files/play_by_play_2025.csv") |> select(season, s
 #| label: lst-proe-wrangling-code
 #| lst-cap: "Code Chunk for Wrangling PROE Data"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Stack all 10 seasons into one table
 allPbp <- bind_rows(pbp2016, pbp2017, pbp2018, pbp2019, pbp2020, pbp2021, pbp2022, pbp2023, pbp2024, pbp2025)
@@ -97,20 +104,18 @@ proeAll <- allPbp |>
 #| lst-cap: "Code Chunk for Writing the PROE 2016-2025 CSV"
 #| eval: false
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Save PROE data into a new csv file
-write_csv(proeAll, "proe_2016_2025.csv")
+write_csv(proeAll, "necessary_files/proe_2016_2025.csv")
 
 ```
-
-# Average Pass Rate Over Expectation by Average Winning Percentage Over the Last Ten Seasons
 
 ```{r}
 #| label: lst-loading-libraries-and-pbp-csv-code
 #| lst-cap: "Code Chunk for Importing Needed Libraries and 2016-2025 PROE Data"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 1A: store the play-by-play from 2016-25 in a variable
 pbp_2016_2025 <- read_csv("necessary_files/proe_2016_2025.csv")
@@ -127,7 +132,7 @@ library(kableExtra)
 #| label: lst-avgproe-code
 #| lst-cap: "Code Chunk for Tidying and Calculating Avg PROE by Team"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 2: Calculate the avg PROE over last ten seasons by team
 avg_proe <- pbp_2016_2025 |>
@@ -157,7 +162,7 @@ avg_proe <- pbp_2016_2025 |>
 #| label: lst-standings-code
 #| lst-cap: "Code Chunk for Importing Needed NFL Standings"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 3: Load the standings of the last ten seasons for each nfl team
 standings_2025 <- read_html(
@@ -216,7 +221,7 @@ standings_2016 <- read_html(
 #| label: lst-avg-win-pct-code
 #| lst-cap: "Code Chunk for Calculating Average Win Percentage Over Last Ten Seasons"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 4: wrangle and tidy the standings data
 ## [[1]] select the first table from each webpage and bind them together
@@ -264,7 +269,7 @@ avg_win_pct_2016_2025 <- bind_rows(
 #| label: lst-teams-abbreviation-code
 #| lst-cap: "Code Chunk for Matching NFL Teams to Their Abbreviation"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 5: Match full team names to abbreviations
 team_lookup <- tribble(
@@ -309,7 +314,7 @@ team_lookup <- tribble(
 #| label: lst-avg-proe-avg-winpct-code
 #| lst-cap: "Code Chunk for Matching Team Logos to Their Team"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 6: combine win percentage and avg PROE over last ten seasons
 avg_proe_avg_winpct <- avg_win_pct_2016_2025 |>
@@ -339,7 +344,7 @@ avg_proe_avg_winpct <- avg_win_pct_2016_2025 |>
 #| label: lst-mean-avg-winpct-and-mean-avg-proe-code
 #| lst-cap: "Code Chunk Finding the Mean of Avg PROE and Avg Win pct"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 7A: Find the mean of the average PROE and 
 # win pct over the last ten seasons
@@ -352,7 +357,7 @@ mean_win_pct <- mean(avg_proe_avg_winpct$avg_win_pct, na.rm = TRUE)
 #| label: lst-distance-from-means-code
 #| lst-cap: "Code Chunk Finding the Mean of Avg PROE and Avg Win pct"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 7B: Find the furthest distance from the mean average PROE
 # and mean average win percentages
@@ -372,15 +377,15 @@ win_pct_distance <- max(
 #| label: lst-winpct-proe-cartesian-code
 #| lst-cap: "Code Chunk for Creating the Average PROE by Average Win Percentage Graph"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 7C: Create the graph
 avg_win_pct_by_proe_plot <- avg_proe_avg_winpct |>
   ggplot(aes(x = avg_proe, y = avg_win_pct)) +
-  geom_smooth(method = "lm", formula = y ~ x) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE) +
   geom_vline(xintercept = mean_proe, linetype = "dashed") +
   geom_hline(yintercept = mean_win_pct, linetype = "dashed") +
-  geom_image(aes(image = teamLogo), size = 0.06) +
+  geom_image(aes(image = teamLogo), size = 0.06, alpha = 1) +
   labs(
     x = "Average Pass Rate Over Expectation (percentage points)",
     y = "Average Win Percentage"
@@ -396,14 +401,14 @@ avg_win_pct_by_proe_plot <- avg_proe_avg_winpct |>
 
 ```{r}
 #| label: fig-avg-winpct-proe-graph
-#| fig-cap: "Average PROE and Win Percentage, 2016–2025. Each logo represents one NFL team's average regular-season values. Dashed lines mark the averages across teams. The blue line shows a linear regression, and the shaded band represents its 95% confidence interval. Sources: nflverse play-by-play data and NFL.com standings."
+#| fig-cap: "Average PROE and win percentage, NFL regular seasons, 2016–2025. Logos represent teams; the blue line shows the linear regression, and dashed lines mark team averages."
 #| fig-pos: H
 #| fig-align: center
 #| fig-alt: "Scatter plot of NFL teams’ average PROE and win percentage from 2016–2025, with team logos, mean lines, and an upward-sloping regression line with a shaded confidence band."
 #| aria-describedby: proe-graph-description
 #| echo: false
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 avg_win_pct_by_proe_plot
 
@@ -413,11 +418,27 @@ avg_win_pct_by_proe_plot
 Long Description: A scatter plot titled “Average PROE and Win Percentage, 2016–2025” shows NFL teams’ average pass rate over expectation and average win percentage across the regular seasons. Each team is represented by its logo. The horizontal axis measures average PROE in percentage points, and the vertical axis measures average win percentage. A blue regression line slopes upward from left to right, surrounded by a broad gray shaded confidence band. Black dashed lines mark the mean PROE and mean win percentage, intersecting near zero PROE and 50% wins. The team logos are spread across the chart, with the Chiefs highest and farthest right and the Jets lowest. The background is light gray with white gridlines.
 :::
 
+@fig-avg-winpct-proe-graph shows there is a positive association between average PROE and average win percentage over the last ten completed NFL seasons. However, the spread of teams around the regression line indicates that teams with similar passing tendencies can have varying levels of success. Baltimore and Cincinnati are a perfect illustration of this: Baltimore combined a negative average PROE with an above-average win percentage, while Cincinnati had a positive average PROE but a below-average win percentage. This suggests there is more to the story than simply "more passing means more winning."
+
+One possible explanation for the overall association is quarterback performance. Teams with effective quarterbacks may choose to pass more than expected because passing makes better use of their offensive strengths. Those quarterbacks may also contribute to winning through accurate throws, efficient decisions, and fewer costly mistakes. Under this explanation, quarterback performance could contribute to both higher PROE and higher win percentage, rather than passing more being the sole reason for greater success. This could also suggest that an elite quarterback is of more overall value than an elite runningback.
+
+Coaching and offensive personnel offer other possible explanations. A team’s passing tendency may reflect how its coaches adapt their strategy to the players available. Baltimore’s use of Lamar Jackson's generational running ability paired with talented runningbacks such as Mark Ingram II and Derrick Henry suggests that a successful offense can also excel with a lower PROE. This raises the possibility that matching an offensive approach to a team’s strengths matters more than following one passing tendency across every team.
+
+The ten-season averages also limit the conclusions we can draw. Each point combines seasons with different players, coaches, and results. A positive association between teams’ long-term averages does not necessarily mean that an individual team would improve its win percentage by increasing its PROE. Examining individual team-seasons and incorporating quarterback performance would help investigate these possibilities.
+
+These explanations motivate the rushing comparison that follows. If teams with lower PROE compensate through a stronger rushing attack, they might show greater rushing efficiency. Comparing rushing attempts, yards, and yards per carry helps distinguish a greater commitment to rushing from greater success on each attempt.
+
+# Run Heavy or Pass Heavy: Which Offense Produces Better Results?
+
+To explore how passing tendencies relate to the running game, we compare the five teams with the highest average PROE against the five with the lowest average PROE. Selecting these extremes highlights teams with contrasting offensive tendencies. The groups are selected using PROE rather than win percentage because the purpose is to compare offensive approaches, rather than successful and unsuccessful teams.
+
+We examine rushing attempts, rushing yards, and yards per carry to distinguish rushing volume from efficiency. More rushing yards could result from running more often, gaining more yards per attempt, or both. Including these measures allows us to investigate whether teams that pass less than expected simply run more frequently or also run more efficiently.
+
 ```{r}
 #| label: lst-import-rushing-data-code
 #| lst-cap: "Code Chunk for Importing Rushing Data"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 9: Import rushing data
 rushing_2025 <- read_html(
@@ -496,7 +517,7 @@ rushing_2016 <- rushing_2016[[1]]
 #| label: lst-combine-rushing-data-code
 #| lst-cap: "Code Chunk for Combining the Rushing DataFrames Into One"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 10: combine the rushing data
 all_rushing <- bind_rows(
@@ -516,7 +537,7 @@ all_rushing <- bind_rows(
 #| label: lst-clean-rushing-data-code
 #| lst-cap: "Code Chunk for Cleaning the Rushing Data"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 11: clean and summarize the rushing data
 clean_rushing <- all_rushing |>
@@ -547,7 +568,7 @@ clean_rushing <- all_rushing |>
 #| label: lst-join-rushing-proe-winpct-code
 #| lst-cap: "Code Chunk for Joining Rushing Data with PROE and Win Percentage"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 12: add PROE and win percentage to the rushing table
 rushing_proe_winpct <- clean_rushing |>
@@ -573,7 +594,7 @@ rushing_proe_winpct <- clean_rushing |>
 #| label: lst-top5-bottom5-code
 #| lst-cap: "Code Chunk for Selecting the Top and Bottom Five PROE Teams"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 13: select the top and bottom five teams by PROE
 top_5_proe_rushing <- rushing_proe_winpct |>
@@ -600,7 +621,7 @@ bottom_5_proe_rushing <- rushing_proe_winpct |>
 #| label: lst-combine-top5-bottom5-code
 #| lst-cap: "Code Chunk for Combining the Top and Bottom 5 DataFrames"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
 # Step 14: combine the groups and select the table columns
 proe_rushing_table <- bind_rows(
@@ -627,22 +648,22 @@ proe_rushing_table <- bind_rows(
 #| label: lst-PROE-by-rushing-code
 #| lst-cap: "Code Chunk for Creating the PROE by Rushing Table"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick 
 
 # Step 15: create a formatted table and save it in a variable
-proe_rushing_table |>
+formatted_proe_rushing_tbl <- proe_rushing_table |>
   kbl(
     ## number of digits each column rounds to
     digits = c(0, 0, 2, 3, 1, 1, 2),
     ## give the columns meaningful names
     col.names = c(
       "Group",
-      "Team",
-      "Avg PROE",
-      "Avg Win Pct",
-      "Avg Rush Attempts per Season",
-      "Avg Rush Yards per Season",
-      "Avg YPC per Season"
+    "Team",
+    "PROE (pp)",
+    "Win %",
+    "Rush Att.",
+    "Rush Yds.",
+    "Yds. per Carry"
     ),
     booktabs = TRUE,
     row.names = FALSE
@@ -651,28 +672,39 @@ proe_rushing_table |>
     full_width = FALSE,
     position = "center",
     font_size = 9
-  )
+  ) |>
+  kable_classic()
 
 ```
+
+{{< pagebreak >}}
 
 ```{r}
 #| label: tbl-avg-proe-by-avg-rushing
-#| fig-cap: "Rushing Statistics for the Top and Bottom Five PROE Teams, 2016–2025"
-#| fig-pos: H
-#| fig-alt: Placeholder
-#| aria-describedby: Placeholder
+#| tbl-cap: "Average Rushing Statistics for the Five Highest- and Lowest-PROE Teams, 2016–2025"
 # author: Andrew
-# reviewer: __
+# reviewer: Nick
 
-# Step 16: Display the formatted table
-proe_rushing_table
+formatted_proe_rushing_tbl
 
 ```
+
+@tbl-avg-proe-by-avg-rushing shows that the five lowest-PROE teams generally combined greater rushing volume with greater rushing efficiency. This group averaged approximately 461.6 rushing attempts and 2,084.0 rushing yards per season, compared with 416.0 attempts and 1,747.4 yards for the highest-PROE group. The lowest-PROE teams averaged about 45.6 additional attempts and 336.6 additional rushing yards per season. The difference was not entirely a matter of running more frequently. The lowest-PROE group also had a higher average seasonal yards per carry: approximately 4.47 compared with 4.20. This suggests that, among these selected teams, passing less than expected was associated with both more rushing opportunities and greater average gains per attempt. This is something particularly unexpected due to the fact that the run game is generally easier to stop than the passing game. It would be expected that a team who rushes the ball more frequently would average fewer yards per carry, however this table shows the exact opposite. This finding prompts further analysis of how this is happening, with potential factors being quality of offensive line, quality of runningback, or maybe even quality of scheming run designs.
+
+Individual teams reveal important differences within the groups. Baltimore had the most rushing attempts, rushing yards, and highest yards per carry of the ten teams, alongside a 62.52% average win percentage. Its results show that a lower-PROE approach can coexist with both productive rushing and success as a team. In contrast, the Jets had a similarly negative PROE but averaged only 4.15 yards per carry and had the lowest win percentage in the table. These differences suggest that choosing to run more than expected does not guarantee either rushing efficiency or winning, but prompts further questioning about the reasons teams are exploiting a run game that isn't producing results: some of which potentially being bad quarterback play, lack of talent at the receiver position, or maybe even coaching issues.
+
+The highest-PROE group also contained exceptions to a simple tradeoff between passing and rushing. Green Bay averaged 4.54 yards per carry, exceeding four of the five lowest-PROE teams. This shows that passing more than expected can coexist with an efficient running game and opens up a plethora of questions. One possible explanation is that an effective passing attack leads to the defense being forced to call plays that target the pass, allowing for more favorable rushing opportunities. However, the table does not measure defensive positioning or establish any sort of relationship.
+
+Overall, the highest-PROE group had the higher average win percentage of approximately 55.65% compared with 46.34%. Greater rushing production did not correspond to greater overall success when comparing these two groups. This does not establish that a more pass-heavy offense is guaranteed to win more games by any means: quarterback performance, defense, coaching, and other unmeasured factors are all potential contributors to this trend.
+
+These findings apply to teams selected at the extremes of PROE and should not be treated as an estimate of the relationship across the entire league. The rushing statistics also include quarterback rushing, so they describe team rushing performance rather than running-back ability alone.
 
 # Pass Rate Over Expectation Compared to Points per Game Over the 2016-2025 Seasons
 
 ```{r}
 #| label: load-packages
+# author: Colin
+# reviewer: Nick
 # Step 1: Load packages ----
 library(tidyverse) # Wrangling and plotting
 library(rvest) # Scraping ESPN
@@ -685,6 +717,8 @@ library(kableExtra) # Styling tables
 ```{r}
 #| label: wrangle-pbp
 #| eval: false
+# author: Colin
+# reviewer: Nick
 # Step 2: Calculate PROE from the play-by-play data ----
 
 ## Step 2A: Function to read one season of play-by-play data ----
@@ -731,6 +765,8 @@ write_csv(x = proeAll, file = "proe_2016_2025.csv")
 ```{r}
 #| label: scrape-espn
 #| eval: false
+# author: Colin
+# reviewer: Nick
 # Step 3: Scrape standings from ESPN ----
 # This only needs to run once, so it's skipped when rendering
 # Improve: Pro Football Reference blocked my scraper, so I switched to ESPN
@@ -771,6 +807,8 @@ write_csv(x = standingsRaw, file = "espn_standings_raw.csv")
 ```{r}
 #| label: load-data
 #| output: false
+# author: Colin
+# reviewer: Nick
 # Step 4: Load the saved data ----
 # Improve: rendering failed until I ran the scraping chunk once to make
 #   espn_standings_raw.csv
@@ -787,6 +825,8 @@ str(object = proeAll)
 ```{r}
 #| label: tidy-standings
 #| output: false
+# author: Colin
+# reviewer: Nick
 # Step 5: Clean the standings ----
 standings <- standingsRaw |>
   rename(teamRaw = 1, ties = T) |> # Rename the team name and ties columns
@@ -844,6 +884,8 @@ standings |>
 ```{r}
 #| label: join-data
 #| output: false
+# author: Colin
+# reviewer: Nick
 # Step 6: Join the PROE data and the standings ----
 teamSeason <- left_join(
   x = proeAll,
@@ -866,6 +908,8 @@ teamSeason |>
 ```{r}
 #| label: fig-proe-ppg
 #| fig-cap: "Average PROE and points per game for every NFL team, 2016-2025"
+# author: Colin
+# reviewer: Nick
 # Step 7: Scatter plot of PROE vs. points per game ----
 
 ## Step 7A: Average each team over all 10 seasons ----
@@ -941,6 +985,8 @@ Long Description: A scatter plot compares NFL teams’ average pass rate over ex
 ```{r}
 #| label: tbl-proe-tiers
 #| tbl-cap: "Points per game by PROE tier, NFL regular seasons 2016-2025"
+# author: Colin
+# reviewer: Nick
 # Step 8: Put each team-season into a PROE tier ----
 tierTable <- teamSeason |>
   group_by(season) |> # Make the tiers separately for each season
@@ -987,11 +1033,8 @@ those years, I looked at the percent of the total cap the QB took up.
 
 ```{r}
 #| label: lst-qb-proe-data-code
-<<<<<<< Updated upstream
-=======
 # author: Nick
-# reviewer: Colin
->>>>>>> Stashed changes
+# reviewer:
 
 # Step 1. Load all needed packages
 library(tidyverse)
@@ -1009,11 +1052,8 @@ proeAll <- read_csv("necessary_files/proe_2016_2025.csv") |>
 
 ```{r}
 #| label: lst-qb-salary-code
-<<<<<<< Updated upstream
-=======
 # author: Nick
-# reviewer: Colin
->>>>>>> Stashed changes
+# reviewer:
 
 # Step 3. Read and stack all of the salaries
 qb2016 <- read_csv("necessary_files/qb_salaries_2016.csv")
@@ -1046,11 +1086,8 @@ qbSalary <- qbSalary |>
 
 ```{r}
 #| label: lst-qb-stats-code
-<<<<<<< Updated upstream
-=======
 # author: Nick
-# reviewer: Colin
->>>>>>> Stashed changes
+# reviewer:
 
 # Step 6. Take into account what qbs actually played
 stats2016 <- read_csv("necessary_files/stats_player_reg_2016.csv") |> select(player_display_name, position, season, games, attempts)
@@ -1089,11 +1126,8 @@ qbPlayed <- qbPlayed |>
 
 ```{r}
 #| label: lst-qb-combine-code
-<<<<<<< Updated upstream
-=======
 # author: Nick
-# reviewer: Colin
->>>>>>> Stashed changes
+# reviewer:
 
 # Step 9. Combine everything
 qbTeam <- qbPlayed |>
@@ -1136,11 +1170,8 @@ qbProe <- qbTeam |>
 
 ```{r}
 #| label: lst-qb-proe-plot-code
-<<<<<<< Updated upstream
-=======
 # author: Nick
-# reviewer: Colin
->>>>>>> Stashed changes
+# reviewer:
 
 # Step 12. Make the table and graph
 ## Graph the QB spending by PROE
@@ -1181,11 +1212,11 @@ evidence this is why general managers pay them as they do.
 #| fig-pos: H
 #| fig-align: center
 #| fig-alt: "Scatter-plot showing every highest paid QB per team (who played most of the season) 
-#| from the seasons 2016-2025.The QBs are placed based on the percent of the salary cap,
+#| from the seasons 2016-2025. The QBs are placed based on the percent of the salary cap,
 #| and the team's PROE. Colored by season, slight upward slope shown with black trend line."
 #| aria-describedby: qb-graph-description
 # author: Nick
-# reviewer: Colin
+# reviewer: __
 
 qbProePlot
 
@@ -1197,7 +1228,7 @@ where a QB played half the games), one for each of the highest paid QBs per team
 10 seasons (2016-2025). The x-axis shows the percent of the salary cap that the QB took 
 up, and it ranges from 0% to 20%. The y-axis shows the PROE, and ranges from around -13 
 to 12. Each dot is colored on a scale that goes from purple (2016) to yellow
-(2025). There is a big grouping of the dots around the 0-5% range,and then again at the 
+(2025). There is a big grouping of the dots around the 0-5% range, and then again at the 
 10-15% range. A black trend line is shown, and it shows a very slight positive increase, 
 with a grey 95% confidence interval around it. There are points all around this line, and 
 it is on a white background, with gray grid lines, and the key on the right. 
@@ -1209,7 +1240,7 @@ it is on a white background, with gray grid lines, and the key on the right.
 #| label: tbl-top-qbs
 #| tbl-cap: "Highest-paid quarterback each season (minimum 9 games) and his team's PROE, 2016-2025"
 # author: Nick
-# reviewer: Colin
+# reviewer: __
 
 # Table: Shows the highest-paid QB each year (9+ games), with team PROE
 topQbs <- qbPlayed |>
@@ -1241,7 +1272,7 @@ more than expected, 2023 Patrick Mahomes had the highest with an 8.38, and Ryan 
 had the lowest with about a -9.9 in 2022. Russell Wilson is the only name to appear on 
 their twice, having a 8.5 point difference in back-to-back seasons. The total salary cap 
 almost doubled, going from 155 mil in 2016 to 279 mil in 2025. All of the shares of the cap 
-stayed similar, only ranging from 14-20%. This goes to show that the most expensives QBs, 
+stayed similar, only ranging from 14-20%. This goes to show that the most expensive QBs, 
 don't always show a pass heavy offense. 
 
 There are some limitations to this analysis. A lot of the good QBs can be rookies, 
@@ -1256,7 +1287,7 @@ passes.
 #| lst-cap: "Code Chunk for Saving the QB Data as CSV Files"
 #| eval: false
 # author: Nick
-# reviewer: Colin
+# reviewer: __
 
 # Save all into a single csv file
 write_csv(qbProe, "qb_proe_2016_2025.csv")
