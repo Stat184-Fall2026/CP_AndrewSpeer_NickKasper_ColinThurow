@@ -1209,12 +1209,13 @@ for the teams whose QBs had almost 20% of the cap. But the points are spread all
 the place, and there isn't a strong positive relationship. There are QBs who have below
 5% of the salary cap, who have above a 10 PROE, and with that, there are many QBs 
 who have more than 10% of the salary cap, and are in the negatives when it comes
-to PROE. This goes to show that teams usually spend the most money per single player 
-(QB) for things other than just passing. There are things like leadership and experience 
-that also go into account. Some strong teams don't need the QB as much if they have 
-a run heavy team, but this doesn't mean the QB is bad by any means. There is a slight 
-linkage between a QB passing more than expected based on money, but there's no clear 
-evidence this is why general managers pay them as they do. 
+to PROE. The spread on all of these points suggests that the QB investment doesn't purely 
+relate to the passing tendency. Things like leadership and experience can influence the 
+amount that they get paid, but this is something our data doesn't measure. Some strong teams 
+don't need the QB as much if they have a run heavy team, but this doesn't mean the QB is bad 
+by any means. There is a slight positive association between the percent of the salary cap the 
+QB is getting paid and the team's PROE, but it doesn't show causation: that spending more on a QB 
+causes a higher team PROE. 
 
 
 ```{r}
@@ -1312,6 +1313,12 @@ write_csv(topQbs, "top_qbs.csv")
 # Synthesis
 
 # Author Contribution
+
+**Nick Kasper:** Created the code to put all of the PROE csv files into one combined
+file for the team to use. Then got the QB salary data from Over the Cap, nflverse 
+(player statistics), and salary cap data from NFL.com. Joined these with the PROE data, and 
+created a table and graph to show the relationship between them. Wrote alt and long text for
+the graph, and then reviewed Andrew and Colin's code 
 
 # References Section
 
