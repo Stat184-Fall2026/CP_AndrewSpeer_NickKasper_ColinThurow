@@ -5,7 +5,7 @@ author:
   - "Nick Kasper"
   - "Colin Thurow"
   - "Andrew Speer"
-date: "Dec. 7, 2026"
+date: "Dec. 16, 2026"
 date-modified: now
 format:
   pdf:
@@ -714,12 +714,8 @@ These findings apply to teams selected at the extremes of PROE and should not be
 ```{r}
 #| label: load-packages
 # author: Colin
-<<<<<<< HEAD
 # reviewer: Andrew
 
-=======
-# reviewer: Nick
->>>>>>> ad6a0076c5e3b6ba1cece61336cc5347c4a43916
 # Step 1: Load packages ----
 library(tidyverse) # Wrangling and plotting
 library(rvest) # Scraping ESPN
@@ -733,12 +729,8 @@ library(kableExtra) # Styling tables
 #| label: wrangle-pbp
 #| eval: false
 # author: Colin
-<<<<<<< HEAD
 # reviewer: Andrew
 
-=======
-# reviewer: Nick
->>>>>>> ad6a0076c5e3b6ba1cece61336cc5347c4a43916
 # Step 2: Calculate PROE from the play-by-play data ----
 
 ## Step 2A: Function to read one season of play-by-play data ----
@@ -787,12 +779,8 @@ write_csv(x = proeAll, file = "proe_2016_2025.csv")
 #| label: scrape-espn
 #| eval: false
 # author: Colin
-<<<<<<< HEAD
 # reviewer: Andrew
 
-=======
-# reviewer: Nick
->>>>>>> ad6a0076c5e3b6ba1cece61336cc5347c4a43916
 # Step 3: Scrape standings from ESPN ----
 # This only needs to run once, so it's skipped when rendering
 # Improve: Pro Football Reference blocked my scraper, so I switched to ESPN
@@ -835,12 +823,8 @@ write_csv(x = standingsRaw, file = "espn_standings_raw.csv")
 #| label: load-data
 #| output: false
 # author: Colin
-<<<<<<< HEAD
 # reviewer: Andrew
 
-=======
-# reviewer: Nick
->>>>>>> ad6a0076c5e3b6ba1cece61336cc5347c4a43916
 # Step 4: Load the saved data ----
 # Improve: rendering failed until I ran the scraping chunk once to make
 #   espn_standings_raw.csv
@@ -859,12 +843,8 @@ str(object = proeAll)
 #| label: tidy-standings
 #| output: false
 # author: Colin
-<<<<<<< HEAD
 # reviewer: Andrew
 
-=======
-# reviewer: Nick
->>>>>>> ad6a0076c5e3b6ba1cece61336cc5347c4a43916
 # Step 5: Clean the standings ----
 standings <- standingsRaw |>
   rename(teamRaw = 1, ties = T) |> # Rename the team name and ties columns
@@ -924,12 +904,8 @@ standings |>
 #| label: join-data
 #| output: false
 # author: Colin
-<<<<<<< HEAD
 # reviewer: Andrew
 
-=======
-# reviewer: Nick
->>>>>>> ad6a0076c5e3b6ba1cece61336cc5347c4a43916
 # Step 6: Join the PROE data and the standings ----
 teamSeason <- left_join(
   x = proeAll,
@@ -954,12 +930,8 @@ teamSeason |>
 #| label: fig-proe-ppg
 #| fig-cap: "Average PROE and points per game for every NFL team, 2016-2025"
 # author: Colin
-<<<<<<< HEAD
-# reviewer: Andrew
-
-=======
 # reviewer: Nick
->>>>>>> ad6a0076c5e3b6ba1cece61336cc5347c4a43916
+
 # Step 7: Scatter plot of PROE vs. points per game ----
 
 ## Step 7A: Average each team over all 10 seasons ----
@@ -1052,10 +1024,7 @@ Long Description: A scatter plot compares NFL teams’ average pass rate over ex
 #| tbl-cap: "Points per game by PROE tier, NFL regular seasons 2016-2025"
 # author: Colin
 # reviewer: Nick
-<<<<<<< HEAD
 
-=======
->>>>>>> ad6a0076c5e3b6ba1cece61336cc5347c4a43916
 # Step 8: Put each team-season into a PROE tier ----
 tierTable <- teamSeason |>
   group_by(season) |> # Make the tiers separately for each season
@@ -1104,11 +1073,7 @@ those years, I looked at the percent of the total cap the QB took up.
 ```{r}
 #| label: lst-qb-proe-data-code
 # author: Nick
-<<<<<<< HEAD
-# reviewer: Andrew
-=======
 # reviewer: Colin
->>>>>>> ad6a0076c5e3b6ba1cece61336cc5347c4a43916
 
 # Step 1. Load all needed packages
 library(tidyverse)
@@ -1127,11 +1092,7 @@ proeAll <- read_csv("necessary_files/proe_2016_2025.csv") |>
 ```{r}
 #| label: lst-qb-salary-code
 # author: Nick
-<<<<<<< HEAD
-# reviewer: Andrew
-=======
 # reviewer: Colin
->>>>>>> ad6a0076c5e3b6ba1cece61336cc5347c4a43916
 
 # Step 3. Read and stack all of the salaries
 qb2016 <- read_csv("necessary_files/qb_salaries_2016.csv")
@@ -1165,11 +1126,7 @@ qbSalary <- qbSalary |>
 ```{r}
 #| label: lst-qb-stats-code
 # author: Nick
-<<<<<<< HEAD
-# reviewer: Andrew
-=======
 # reviewer: Colin
->>>>>>> ad6a0076c5e3b6ba1cece61336cc5347c4a43916
 
 # Step 6. Take into account what qbs actually played
 stats2016 <- read_csv("necessary_files/stats_player_reg_2016.csv") |> select(player_display_name, position, season, games, attempts)
@@ -1391,7 +1348,9 @@ If we were to continue with this analysis, the next factors we would take into c
 file for the team to use. Then got the QB salary data from Over the Cap, nflverse 
 (player statistics), and salary cap data from NFL.com. Joined these with the PROE data, and 
 created a table and graph to show the relationship between them. Wrote alt and long text for
-the graph, and then reviewed Andrew and Colin's code 
+the graph, and then reviewed Andrew and Colin's code
+
+**Andrew Speer**: Setup the GitHub Repo, setup the 'proe_analytics' qmd, wrote the code for the PROE vs. Win percentage graph and PROE vs. Rushing table. I found the play-by-play data from the nflverse GitHub repo, and found the rushing data on NFL.shield. I reviewed Nick and Colin's code, and then made edits to the 'Introduction', 'Data Provenance', 'Synthesis', 'FAIR and CARE', and 'Case Attributes' sections.
 
 # References Section
 
