@@ -37,6 +37,20 @@ We chose this topic because the one recurring topic that came up while discussin
 
 **nflverse play-by-play**: We downloaded ten seasons worth of CSVs across 2016-2025 from the [nflverse play-by-play data](https://github.com/nflverse/nflverse-data/releases/tag/pbp) and first used the data on December 1, 2026. The nflverse organizes NFL game records and adds statistical estimates for analysis, with each row representing a play or game event. We kept usable regular-season observations and averaged 'pass_oe' by team and season, then across seasons.
 
+**ESPN standings**: We scraped regular-season standings for 2016-2025 from [ESPN's NFL standings](https://www.espn.com/nfl/standings) and first used the data on December 5, 2026. Each row represents one team in one season. We used points scored, wins, losses and ties to calculate points per game.
+
+**NFL.com standings**: We scraped regular-season standings for 2016-2025 from [NFL.com's standings](https://www.nfl.com/standings/) and first used the data on December 6, 2026. Each row represents one team in one season. We used win percentage and averaged it by team across seasons.
+
+**NFL.com team rushing statistics**: We scraped regular-season team rushing statistics for 2016-2025 from [NFL.com's team stats](https://www.nfl.com/stats/team-stats/) and first used the data on December 6, 2026. Each row represents one team in one season. We used rushing attempts, rushing yards and yards per carry, and averaged them by team across seasons.
+
+**nflverse player statistics**: We downloaded regular-season player statistics for 2016-2025 from [nflverse](https://github.com/nflverse/nflverse-data/releases) and first used the data on December 6, 2026. Each row represents one player in one season. We used games played and pass attempts to find which quarterbacks played at least nine games.
+
+**Over The Cap quarterback salaries**: We collected quarterback salary data for 2016-2025 from [Over The Cap](https://overthecap.com/) and first used the data on December 8, 2026. Each row represents one quarterback in one season. We used each quarterback's cap number to find the highest-paid qualifying quarterback on each team.
+
+**NFL.com salary cap**: We collected the league salary cap for 2016-2025 from [NFL.com](https://www.nfl.com/) and first used the data on December 8, 2026 Each row represents one season. We divided each quarterback's cap number by that season's cap to compare spending across years.
+
+**ESPN team logos**: We used team logo images from ESPN's website, linked directly in our code, to label teams in our graphs.
+
 # FAIR and CARE principles
 
 **FAIR Principles:** Our data meets some parts of the FAIR principles. The nflverse data is easy to find and access through seasonal CSV files on GitHub, and its documentation helps explain the variables. ESPN, NFL.com, and Over The Cap also make their statistics publicly available, although getting webpage tables into a usable form takes more work. We couldn’t combine the datasets right away because team names and abbreviations differed, and some teams changed names or cities over the ten seasons. We standardized these names so the data could work together. Documenting our sources and cleaning steps helps others understand and reuse our analysis. However, websites can change, and being free to view does not mean the data can be reused without restrictions, so each source’s terms still matter.
@@ -281,7 +295,7 @@ avgWinPct20162025 <- bind_rows(
 #| label: lst-teams-abbreviation-code
 #| lst-cap: "Code Chunk for Matching NFL Teams to Their Abbreviation"
 # author: Andrew
-# reviewer: Nick
+# reviewer: Nick, Colin
 
 # Step 5: Match full team names to abbreviations
 teamLookup <- tribble(
@@ -356,7 +370,7 @@ avgProeAvgWinPct <- avgWinPct20162025 |>
 #| label: lst-mean-avg-winpct-and-mean-avg-proe-code
 #| lst-cap: "Code Chunk Finding the Mean of Avg PROE and Avg Win pct"
 # author: Andrew
-# reviewer: Nick
+# reviewer: Nick, Colin
 
 # Step 7A: Find the mean of the average PROE and 
 # win pct over the last ten seasons
@@ -389,7 +403,7 @@ winPctDistance <- max(
 #| label: lst-winpct-proe-cartesian-code
 #| lst-cap: "Code Chunk for Creating the Average PROE by Average Win Percentage Graph"
 # author: Andrew
-# reviewer: Nick
+# reviewer: Nick, Colin
 
 # Step 7C: Create the graph
 avgWinPctByProePlot <- avgProeAvgWinPct |>
@@ -420,7 +434,7 @@ avgWinPctByProePlot <- avgProeAvgWinPct |>
 #| aria-describedby: proe-graph-description
 #| echo: false
 # author: Andrew
-# reviewer: Nick
+# reviewer: Nick, Colin
 
 avgWinPctByProePlot
 
@@ -716,8 +730,7 @@ Overall, the highest-PROE group had the higher average win percentage of approxi
 ```{r}
 #| label: load-packages
 # author: Colin
-# reviewer: Andrew
-
+# reviewer: Andrew, Nick
 # Step 1: Load packages ----
 library(tidyverse) # Wrangling and plotting
 library(rvest) # Scraping ESPN
@@ -731,7 +744,7 @@ library(kableExtra) # Styling tables
 #| label: wrangle-pbp
 #| eval: false
 # author: Colin
-# reviewer: Andrew
+# reviewer: Andrew, Nick
 
 # Step 2: Calculate PROE from the play-by-play data ----
 
@@ -781,11 +794,10 @@ write_csv(x = proeAll, file = "proe_2016_2025.csv")
 #| label: scrape-espn
 #| eval: false
 # author: Colin
-# reviewer: Andrew
+# reviewer: Andrew, Nick
 
 # Step 3: Scrape standings from ESPN ----
-# This only needs to run once, so it's skipped when rendering
-# Improve: Pro Football Reference blocked my scraper, so I switched to ESPN
+# Improve: Pro Football Reference wasn't working, so I switched to ESPN
 
 ## Step 3A: Function to scrape one season's standings ----
 scrapeStandings <- function(year) {
@@ -825,7 +837,7 @@ write_csv(x = standingsRaw, file = "espn_standings_raw.csv")
 #| label: load-data
 #| output: false
 # author: Colin
-# reviewer: Andrew
+# reviewer: Andrew, Nick
 
 # Step 4: Load the saved data ----
 # Improve: rendering failed until I ran the scraping chunk once to make
@@ -845,7 +857,7 @@ str(object = proeAll)
 #| label: tidy-standings
 #| output: false
 # author: Colin
-# reviewer: Andrew
+# reviewer: Andrew, Nick
 
 # Step 5: Clean the standings ----
 standings <- standingsRaw |>
@@ -906,7 +918,7 @@ standings |>
 #| label: join-data
 #| output: false
 # author: Colin
-# reviewer: Andrew
+# reviewer: Andrew, Nick
 
 # Step 6: Join the PROE data and the standings ----
 teamSeason <- left_join(
@@ -932,7 +944,7 @@ teamSeason |>
 #| label: fig-proe-ppg
 #| fig-cap: "Average PROE and points per game for every NFL team, 2016-2025"
 # author: Colin
-# reviewer: Nick
+# reviewer: Andrew, Nick
 
 # Step 7: Scatter plot of PROE vs. points per game ----
 
@@ -1075,7 +1087,7 @@ those years, I looked at the percent of the total cap the QB took up.
 ```{r}
 #| label: lst-qb-proe-data-code
 # author: Nick
-# reviewer: Colin
+# reviewer: Andrew
 
 # Step 1. Load all needed packages
 library(tidyverse)
@@ -1094,7 +1106,7 @@ proeAll <- read_csv("necessary_files/proe_2016_2025.csv") |>
 ```{r}
 #| label: lst-qb-salary-code
 # author: Nick
-# reviewer: Colin
+# reviewer: Andrew
 
 # Step 3. Read and stack all of the salaries
 qb2016 <- read_csv("necessary_files/qb_salaries_2016.csv")
@@ -1128,7 +1140,7 @@ qbSalary <- qbSalary |>
 ```{r}
 #| label: lst-qb-stats-code
 # author: Nick
-# reviewer: Colin
+# reviewer: Andrew
 
 # Step 6. Take into account what qbs actually played
 stats2016 <- read_csv("necessary_files/stats_player_reg_2016.csv") |> select(player_display_name, position, season, games, attempts)
@@ -1353,6 +1365,15 @@ created a table and graph to show the relationship between them. Wrote alt and l
 the graph, and then reviewed Andrew and Colin's code
 
 **Andrew Speer**: Setup the GitHub Repo, setup the 'proe_analytics' qmd, wrote the code for the PROE vs. Win percentage graph and PROE vs. Rushing table. I found the play-by-play data from the nflverse GitHub repo, and found the rushing data on NFL.shield. I reviewed Nick and Colin's code, and then made edits to the 'Introduction', 'Data Provenance', 'Synthesis', 'FAIR and CARE', and 'Case Attributes' sections.
+
+**Colin Thurow:** Scraped ESPN standings for all 10 seasons, cleaned the team names to match
+the play-by-play data, and calculated points per game. Joined this with the PROE data, and
+created a scatter plot with team logos and a table comparing points per game across PROE
+tiers. Wrote the narrative, alt text and long description for the graph and table. Drafted
+the Introduction, Data Provenance, FAIR and CARE Principles and Case Attributes sections,
+updated the README, added the Code Appendix, and then reviewed Andrew and Nick's code.
+
+**Andrew Speer:**
 
 # References Section
 
