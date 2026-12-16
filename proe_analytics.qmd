@@ -1200,7 +1200,7 @@ qbProePlot <- ggplot(qbProe, aes(x = qbCapPct, y = proe)) +
 
 ```
 
-## Data Visualization
+## Do Teams That Pay Their QB More Pass More?
 
 @fig-qb-proe-graph shows a slightly positive relationship between the percent of the 
 salary cap a team's highest-paid QB took up and that team's PROE. The line goes from 
@@ -1249,7 +1249,7 @@ with a grey 95% confidence interval around it. There are points all around this 
 it is on a white background, with gray grid lines, and the key on the right. 
 :::
 
-## Table
+## Top-Paid QBs and Their Team's PROE 
 
 ```{r}
 #| label: tbl-top-qbs
