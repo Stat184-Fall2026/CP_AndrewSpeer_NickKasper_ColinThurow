@@ -1362,16 +1362,34 @@ file for the team to use. Then got the QB salary data from Over the Cap, nflvers
 created a table and graph to show the relationship between them. Wrote alt and long text for
 the graph, and then reviewed Andrew and Colin's code 
 
-**Colin Thurow:** Scraped ESPN standings for all 10 seasons, cleaned the team names to match
+**Colin Thurow:** Scraped ESPN standings for   all 10 seasons, cleaned the team names to match
 the play-by-play data, and calculated points per game. Joined this with the PROE data, and
 created a scatter plot with team logos and a table comparing points per game across PROE
 tiers. Wrote the narrative, alt text and long description for the graph and table. Drafted
 the Introduction, Data Provenance, FAIR and CARE Principles and Case Attributes sections,
-updated the README, added the Code Appendix, and then reviewed Andrew and Nick's code.
+updated the README, added the Code Appendix, worked on the references section and then reviewed Andrew and Nick's code.
 
 **Andrew Speer:**
 
 # References Section
+
+Carl, Sebastian, and Ben Baldwin. "nflfastR: Functions to Efficiently Access NFL Play by Play Data." *nflfastR*, https://www.nflfastr.com/. Accessed 1 Dec. 2026.
+
+"NFL Salary Cap." *NFL.com*, https://www.nfl.com/. Accessed 8 Dec. 2026.
+
+"NFL Standings." *ESPN*, https://www.espn.com/nfl/standings. Accessed 5 Dec. 2026.
+
+"NFL Standings." *NFL.com*, https://www.nfl.com/standings/. Accessed 6 Dec. 2026.
+
+"NFL Team Logos." *ESPN*, https://a.espncdn.com/i/teamlogos/nfl/500/. Accessed 5 Dec. 2026.
+
+"NFL Team Rushing Stats." *NFL.com*, https://www.nfl.com/stats/team-stats/. Accessed 6 Dec. 2026.
+
+nflverse. "nflverse Play-by-Play Data." *GitHub*, https://github.com/nflverse/nflverse-data/releases/tag/pbp. Accessed 1 Dec. 2026.
+
+nflverse. "nflverse Player Statistics." *GitHub*, https://github.com/nflverse/nflverse-data/releases. Accessed 6 Dec. 2026.
+
+"Quarterback Contracts." *Over The Cap*, https://overthecap.com/. Accessed 8 Dec. 2026.
 
 # GenAI Disclosure
 
