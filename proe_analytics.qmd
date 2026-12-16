@@ -37,6 +37,20 @@ We chose this topic because the one recurring topic that came up while discussin
 
 **nflverse play-by-play**: We downloaded ten seasons worth of CSVs across 2016-2025 from the [nflverse play-by-play data](https://github.com/nflverse/nflverse-data/releases/tag/pbp) and first used the data on December 1, 2026. The nflverse organizes NFL game records and adds statistical estimates for analysis, with each row representing a play or game event. We kept usable regular-season observations and averaged 'pass_oe' by team and season, then across seasons.
 
+**ESPN standings**: We scraped regular-season standings for 2016-2025 from [ESPN's NFL standings](https://www.espn.com/nfl/standings) and first used the data on December 5, 2026. Each row represents one team in one season. We used points scored, wins, losses and ties to calculate points per game.
+
+**NFL.com standings**: We scraped regular-season standings for 2016-2025 from [NFL.com's standings](https://www.nfl.com/standings/) and first used the data on December 6, 2026. Each row represents one team in one season. We used win percentage and averaged it by team across seasons.
+
+**NFL.com team rushing statistics**: We scraped regular-season team rushing statistics for 2016-2025 from [NFL.com's team stats](https://www.nfl.com/stats/team-stats/) and first used the data on December 6, 2026. Each row represents one team in one season. We used rushing attempts, rushing yards and yards per carry, and averaged them by team across seasons.
+
+**nflverse player statistics**: We downloaded regular-season player statistics for 2016-2025 from [nflverse](https://github.com/nflverse/nflverse-data/releases) and first used the data on December 6, 2026. Each row represents one player in one season. We used games played and pass attempts to find which quarterbacks played at least nine games.
+
+**Over The Cap quarterback salaries**: We collected quarterback salary data for 2016-2025 from [Over The Cap](https://overthecap.com/) and first used the data on December 8, 2026. Each row represents one quarterback in one season. We used each quarterback's cap number to find the highest-paid qualifying quarterback on each team.
+
+**NFL.com salary cap**: We collected the league salary cap for 2016-2025 from [NFL.com](https://www.nfl.com/) and first used the data on December 8, 2026 Each row represents one season. We divided each quarterback's cap number by that season's cap to compare spending across years.
+
+**ESPN team logos**: We used team logo images from ESPN's website, linked directly in our code, to label teams in our graphs.
+
 # FAIR and CARE principles
 
 **FAIR Principles:** Our data meets some parts of the FAIR principles, which stand for Findable, Accessible, Interoperable, and Reusable. The nflverse data is easy to find and access through seasonal CSV files on GitHub, and its documentation helps explain the variables. ESPN, NFL.com, and Over The Cap also make their statistics publicly available, although getting webpage tables into a usable form takes more work. We couldn’t combine the datasets right away because team names and abbreviations differed, and some teams changed names or cities over the ten seasons. We standardized these names so the data could work together. Documenting our sources and cleaning steps helps others understand and reuse our analysis. However, websites can change, and being free to view does not mean the data can be reused without restrictions, so each source’s terms still matter.
