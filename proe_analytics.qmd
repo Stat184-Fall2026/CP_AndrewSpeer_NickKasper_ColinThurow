@@ -1373,8 +1373,6 @@ tiers. Wrote the narrative, alt text and long description for the graph and tabl
 the Introduction, Data Provenance, FAIR and CARE Principles and Case Attributes sections,
 updated the README, added the Code Appendix, and then reviewed Andrew and Nick's code.
 
-**Andrew Speer:**
-
 # References Section
 
 # GenAI Disclosure
