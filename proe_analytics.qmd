@@ -5,7 +5,7 @@ author:
   - "Nick Kasper"
   - "Colin Thurow"
   - "Andrew Speer"
-date: "Dec. 7, 2026"
+date: "Dec. 16, 2026"
 date-modified: now
 format:
   pdf:
@@ -1360,7 +1360,9 @@ If we were to continue with this analysis, the next factors we would take into c
 file for the team to use. Then got the QB salary data from Over the Cap, nflverse 
 (player statistics), and salary cap data from NFL.com. Joined these with the PROE data, and 
 created a table and graph to show the relationship between them. Wrote alt and long text for
-the graph, and then reviewed Andrew and Colin's code 
+the graph, and then reviewed Andrew and Colin's code
+
+**Andrew Speer**: Setup the GitHub Repo, setup the 'proe_analytics' qmd, wrote the code for the PROE vs. Win percentage graph and PROE vs. Rushing table. I found the play-by-play data from the nflverse GitHub repo, and found the rushing data on NFL.shield. I reviewed Nick and Colin's code, and then made edits to the 'Introduction', 'Data Provenance', 'Synthesis', 'FAIR and CARE', and 'Case Attributes' sections.
 
 **Colin Thurow:** Scraped ESPN standings for all 10 seasons, cleaned the team names to match
 the play-by-play data, and calculated points per game. Joined this with the PROE data, and
